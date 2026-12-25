@@ -1,0 +1,159 @@
+/// ALPHA / UNOFFICIAL — NOT FOR PRODUCTION USE.
+/// Blood C FFI bindings to the Rust `convex-ffi` C ABI bridge around `convex` (convex-rs 0.11.1).
+namespace blood_realtime
+
+extern service ConvexFfi {
+    fn version(mut out: [u8]) -> i64 = "convex_ffi_version"
+    fn last_error(mut out: [u8]) -> i64 = "convex_last_error"
+    fn client_new(url: [u8]) -> u64 = "convex_client_new"
+    fn client_set_auth(client_id: u64, token: [u8]) -> i32 = "convex_client_set_auth"
+    fn client_query(client_id: u64, path: [u8], args: [u8], mut out: [u8]) -> i64 = "convex_client_query"
+    fn client_mutation(client_id: u64, path: [u8], args: [u8], mut out: [u8]) -> i64 = "convex_client_mutation"
+    fn client_action(client_id: u64, path: [u8], args: [u8], mut out: [u8]) -> i64 = "convex_client_action"
+    fn client_subscribe(client_id: u64, path: [u8], args: [u8]) -> u64 = "convex_client_subscribe"
+    fn sub_next(sub_id: u64, timeout_ms: u64, mut out: [u8]) -> i64 = "convex_sub_next"
+    fn sub_free(sub_id: u64) -> i32 = "convex_sub_free"
+    fn client_free(client_id: u64) -> i32 = "convex_client_free"
+}
+
+priv fn bytes_to_str(buf: Vec<u8>, len: u64) -> str {
+    let slice = buf.slice(0, len)
+    std.text.from_utf8(slice) ?? "<invalid utf-8>"
+}
+
+pub fn ffi_version() -> str needs { ConvexFfi } {
+    let buf: Vec<u8> = Vec.filled(256, 0u8)
+    let n = ConvexFfi.version(mut buf)
+    if n > 0 {
+        bytes_to_str(buf, n.to_u64())
+    } else {
+        "<error>"
+    }
+}
+
+pub fn ffi_last_error() -> str needs { ConvexFfi } {
+    let buf: Vec<u8> = Vec.filled(1024, 0u8)
+    let n = ConvexFfi.last_error(mut buf)
+    if n > 0 {
+        bytes_to_str(buf, n.to_u64())
+    } else {
+        "unknown error"
+    }
+}
+
+pub fn query_json(client_id: u64, path: str, args_json: str) -> Option<str> needs { ConvexFfi } {
+    let buf: Vec<u8> = Vec.filled(65536, 0u8)
+    let n = ConvexFfi.client_query(client_id, std.bytes.of_str(path), std.bytes.of_str(args_json), mut buf)
+    if n >= 0 {
+        .Some(bytes_to_str(buf, n.to_u64()))
+    } else {
+        .None
+    }
+}
+
+pub fn mutation_json(client_id: u64, path: str, args_json: str) -> Option<str> needs { ConvexFfi } {
+    let buf: Vec<u8> = Vec.filled(65536, 0u8)
+    let n = ConvexFfi.client_mutation(client_id, std.bytes.of_str(path), std.bytes.of_str(args_json), mut buf)
+    if n >= 0 {
+        .Some(bytes_to_str(buf, n.to_u64()))
+    } else {
+        .None
+    }
+}
+
+pub fn run_subscribe(client_id: u64, path: str, args_json: str, max_events: u64) -> u8 needs { ConvexFfi, std.sys.Stdio } fails { std.sys.IoError } {
+    let sub_id = ConvexFfi.client_subscribe(client_id, std.bytes.of_str(path), std.bytes.of_str(args_json))
+    if sub_id == 0 {
+        std.sys.Stdio.eprintln("subscribe failed: ${ffi_last_error()}")
+        return 1
+    }
+    std.sys.Stdio.write_out("Subscribed to $path (sub_id=$sub_id, max_events=$max_events)\n")?
+    let buf: Vec<u8> = Vec.filled(65536, 0u8)
+    let received: u64 = 0
+    while received < max_events {
+        let n = ConvexFfi.sub_next(sub_id, 5_000, mut buf)
+        if n > 0 {
+            received += 1
+            let payload = bytes_to_str(buf, n.to_u64())
+            std.sys.Stdio.write_out("[event $received] $payload\n")?
+        } else if n == 0 {
+            std.sys.Stdio.write_out("[heartbeat] waiting for realtime updates...\n")?
+        } else {
+            std.sys.Stdio.eprintln("subscription ended: ${ffi_last_error()}")
+            let _ = ConvexFfi.sub_free(sub_id)
+            return 1
+        }
+    }
+    let _ = ConvexFfi.sub_free(sub_id)
+    0
+}
+
+priv fn run_cli() -> u8 needs { std.sys.Env, std.sys.Stdio, ConvexFfi } fails { std.sys.IoError } {
+    std.sys.Stdio.write_out("[ALPHA / UNOFFICIAL] Blood + Convex Realtime FFI (convex-rs) — not official, not for production use.\n")?
+    let ver = ffi_version()
+    std.sys.Stdio.write_out("Bridge: $ver\n")?
+
+    let args = std.os.args()
+    let mode = if args.len() > 0 { args[0] } else { "version" }
+    if mode == "version" {
+        return 0
+    }
+
+    let url = std.sys.Env.var("CONVEX_URL") ?? ""
+    if url.is_empty() {
+        std.sys.Stdio.eprintln("Set CONVEX_URL=https://<your-deployment>.convex.cloud to run $mode")
+        return 1
+    }
+
+    let client_id = ConvexFfi.client_new(std.bytes.of_str(url))
+    if client_id == 0 {
+        std.sys.Stdio.eprintln("connect failed: ${ffi_last_error()}")
+        return 1
+    }
+
+    if std.sys.Env.var("CONVEX_AUTH_TOKEN") is .Some(tok) {
+        let _ = ConvexFfi.client_set_auth(client_id, std.bytes.of_str(tok))
+    }
+
+    let path = if args.len() > 1 { args[1] } else { "tasks:list" }
+    let args_json = if args.len() > 2 { args[2] } else { "{}" }
+    let exit_code: u8 = if mode == "subscribe" {
+        let max_ev = if args.len() > 3 { std.num.parse_u64(args[3]) ?? 5 } else { 5 }
+        run_subscribe(client_id, path, args_json, max_ev)?
+    } else if mode == "mutation" {
+        match mutation_json(client_id, path, args_json) {
+            .Some(body) => { std.sys.Stdio.write_out("$body\n")?; 0 }
+            .None => { std.sys.Stdio.eprintln("mutation failed: ${ffi_last_error()}"); 1 }
+        }
+    } else {
+        match query_json(client_id, path, args_json) {
+            .Some(body) => { std.sys.Stdio.write_out("$body\n")?; 0 }
+            .None => { std.sys.Stdio.eprintln("query failed: ${ffi_last_error()}"); 1 }
+        }
+    }
+    let _ = ConvexFfi.client_free(client_id)
+    exit_code
+}
+
+pub fn main() -> u8 {
+    provide { std.sys.Host, ConvexFfi } {
+        run_cli() catch { std.sys.IoError { .. } => 1 }
+    }
+}
+
+test "FFI bridge reports convex-rs 0.11.1 version" {
+    provide { ConvexFfi } {
+        let v = ffi_version()
+        assert v.contains("convex-rs 0.11.1")
+        assert v.contains("alpha/unofficial")
+    }
+}
+
+test "FFI query on invalid handle returns None and sets last_error" {
+    provide { ConvexFfi } {
+        let res = query_json(999_999, "tasks:list", "{}")
+        assert res is .None
+        let err = ffi_last_error()
+        assert err.contains("unknown client handle")
+    }
+}

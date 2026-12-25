@@ -1,0 +1,336 @@
+namespace blood_client
+
+@derive(std.Json, Copy)
+struct EmptyArgs {}
+
+@derive(std.Json, Copy)
+struct ListArgs {
+    limit: u64,
+}
+
+@derive(std.Json)
+struct AddArgs {
+    text: str,
+}
+
+@derive(std.Json)
+struct ClearBenchArgs {
+    prefix: str,
+}
+
+@derive(std.Json)
+struct QueryListReq {
+    path: str,
+    args: ListArgs,
+    format: str,
+}
+
+@derive(std.Json)
+struct QueryStatsReq {
+    path: str,
+    args: EmptyArgs,
+    format: str,
+}
+
+@derive(std.Json)
+struct AddMutationReq {
+    path: str,
+    args: AddArgs,
+    format: str,
+}
+
+@derive(std.Json)
+struct ClearMutationReq {
+    path: str,
+    args: ClearBenchArgs,
+    format: str,
+}
+
+@derive(std.Json)
+pub struct Task {
+    pub _id: str,
+    pub text: str,
+    pub isCompleted: bool,
+    pub createdAt: f64,
+}
+
+@derive(std.Json, Copy)
+pub struct TaskStats {
+    pub total: f64,
+    pub open: f64,
+    pub completed: f64,
+}
+
+@derive(std.Json)
+pub struct AddResult {
+    pub id: str,
+}
+
+@derive(std.Json, Copy)
+pub struct ClearResult {
+    pub deleted: f64,
+}
+
+@derive(std.Json)
+struct ListResponse {
+    status: str,
+    value: Vec<Task>,
+}
+
+@derive(std.Json)
+struct StatsResponse {
+    status: str,
+    value: TaskStats,
+}
+
+@derive(std.Json)
+struct AddResponse {
+    status: str,
+    value: AddResult,
+}
+
+@derive(std.Json)
+struct ClearResponse {
+    status: str,
+    value: ClearResult,
+}
+
+priv fn trim_trailing_slash(url: str) -> str {
+    if url.ends_with("/") && url.len() > 1 {
+        url[0..(url.len() - 1)].clone()
+    } else {
+        url.clone()
+    }
+}
+
+priv fn build_post<T: std.Json>(url: str, payload: T, auth_token: Option<str>) -> http.ClientRequest fails { http.InvalidHeader } {
+    let req = http.ClientRequest.post(url).with_json(payload)
+    match auth_token {
+        .Some(token) => req.with_bearer(token)?,
+        .None => req,
+    }
+}
+
+pub fn list_tasks(base_url: str, limit: u64, auth_token: Option<str>) -> Vec<Task> needs { http.Client } fails { http.ClientError, http.InvalidHeader } {
+    let url = "${trim_trailing_slash(base_url)}/api/query"
+    let payload = QueryListReq {
+        path: "tasks:list",
+        args: ListArgs { limit },
+        format: "json",
+    }
+    let req = build_post(url, payload, auth_token)?
+    let resp = http.Client.execute(req)?.filter_status_ok()?.json<ListResponse>()?
+    resp.value
+}
+
+pub fn get_stats(base_url: str, auth_token: Option<str>) -> TaskStats needs { http.Client } fails { http.ClientError, http.InvalidHeader } {
+    let url = "${trim_trailing_slash(base_url)}/api/query"
+    let payload = QueryStatsReq {
+        path: "tasks:stats",
+        args: EmptyArgs {},
+        format: "json",
+    }
+    let req = build_post(url, payload, auth_token)?
+    let resp = http.Client.execute(req)?.filter_status_ok()?.json<StatsResponse>()?
+    resp.value
+}
+
+pub fn add_task(base_url: str, text: str, auth_token: Option<str>) -> AddResult needs { http.Client } fails { http.ClientError, http.InvalidHeader } {
+    let url = "${trim_trailing_slash(base_url)}/api/mutation"
+    let payload = AddMutationReq {
+        path: "tasks:add",
+        args: AddArgs { text: text.clone() },
+        format: "json",
+    }
+    let req = build_post(url, payload, auth_token)?
+    let resp = http.Client.execute(req)?.filter_status_ok()?.json<AddResponse>()?
+    resp.value
+}
+
+pub fn clear_bench(base_url: str, prefix: str, auth_token: Option<str>) -> ClearResult needs { http.Client } fails { http.ClientError, http.InvalidHeader } {
+    let url = "${trim_trailing_slash(base_url)}/api/mutation"
+    let payload = ClearMutationReq {
+        path: "tasks:clearBench",
+        args: ClearBenchArgs { prefix: prefix.clone() },
+        format: "json",
+    }
+    let req = build_post(url, payload, auth_token)?
+    let resp = http.Client.execute(req)?.filter_status_ok()?.json<ClearResponse>()?
+    resp.value
+}
+
+priv fn percentile_ns(sorted: Vec<u64>, pct: u64) -> u64 {
+    if sorted.is_empty() {
+        return 0
+    }
+    let idx = ((sorted.len() - 1) * pct) / 100
+    sorted[idx]
+}
+
+priv fn format_us(ns: u64) -> str {
+    let us_whole = ns / 1_000
+    let us_frac = (ns % 1_000) / 100
+    "${us_whole}.${us_frac} us"
+}
+
+priv fn print_bench_row(label: str, mut samples: Vec<u64>, total_ns: u64) needs { std.sys.Stdio } fails { std.sys.IoError } {
+    samples.sort()
+    let count = samples.len()
+    let min_ns = if count > 0 { samples[0] } else { 0 }
+    let p50_ns = percentile_ns(samples, 50)
+    let p95_ns = percentile_ns(samples, 95)
+    let p99_ns = percentile_ns(samples, 99)
+    let max_ns = if count > 0 { samples[count - 1] } else { 0 }
+    let rps = if total_ns > 0 { (count * 1_000_000_000) / total_ns } else { 0 }
+    let total_ms = total_ns / 1_000_000
+    let line = "$label | n=$count | total=${total_ms}ms | throughput=${rps} req/s | min=${format_us(min_ns)} | p50=${format_us(p50_ns)} | p95=${format_us(p95_ns)} | p99=${format_us(p99_ns)} | max=${format_us(max_ns)}\n"
+    std.sys.Stdio.write_out(line)?
+}
+
+priv fn run_demo(base_url: str, auth_token: Option<str>) needs { http.Client, std.sys.Stdio } fails { http.ClientError, http.InvalidHeader, std.sys.IoError } {
+    std.sys.Stdio.write_out("[ALPHA / UNOFFICIAL] Experimental Blood + Convex demo — not official, not for production use.\n")?
+    std.sys.Stdio.write_out("Blood + Convex Demo (target: $base_url)\n")?
+    let added = add_task(base_url, "Ship Blood + Convex quickstart", auth_token)?
+    std.sys.Stdio.write_out("Added task id: ${added.id}\n")?
+
+    let tasks = list_tasks(base_url, 10, auth_token)?
+    std.sys.Stdio.write_out("Recent tasks (${tasks.len()}):\n")?
+    for i in 0..tasks.len() {
+        let t = tasks[i]
+        let state = if t.isCompleted { "done" } else { "open" }
+        std.sys.Stdio.write_out("  - [${t._id}] ($state) ${t.text}\n")?
+    }
+
+    let stats = get_stats(base_url, auth_token)?
+    std.sys.Stdio.write_out("Stats: total=${stats.total.to_u64()}, open=${stats.open.to_u64()}, completed=${stats.completed.to_u64()}\n")?
+}
+
+priv fn run_bench(base_url: str, iterations: u64, auth_token: Option<str>) needs { http.Client, std.sys.Stdio } fails { http.ClientError, http.InvalidHeader, std.sys.IoError } {
+    let prefix = "bench-blood"
+    std.sys.Stdio.write_out("[ALPHA / UNOFFICIAL] Experimental Blood + Convex demo — not official, not for production use.\n")?
+    std.sys.Stdio.write_out("Blood + Convex Performance Benchmark\n")?
+    std.sys.Stdio.write_out("Target: $base_url | Iterations per operation: $iterations\n")?
+
+    // Warmup
+    let _ = get_stats(base_url, auth_token)?
+
+    let allocs_before = std.perf.heap_allocs()
+    let bytes_before = std.perf.heap_bytes()
+
+    // 1. Mutation benchmark: tasks:add
+    let mut_samples: Vec<u64> = Vec.with_capacity(iterations)
+    let mut_start = std.perf.now_ns()
+    for i in 0..iterations {
+        let t0 = std.perf.now_ns()
+        let _ = add_task(base_url, "$prefix item $i", auth_token)?
+        let t1 = std.perf.now_ns()
+        mut_samples.push(t1 - t0)
+    }
+    let mut_total = std.perf.now_ns() - mut_start
+    print_bench_row("mutation tasks:add  ", mut mut_samples, mut_total)?
+
+    // 2. Query benchmark: tasks:list
+    let list_samples: Vec<u64> = Vec.with_capacity(iterations)
+    let list_start = std.perf.now_ns()
+    for i in 0..iterations {
+        let _ = i
+        let t0 = std.perf.now_ns()
+        let _ = list_tasks(base_url, 25, auth_token)?
+        let t1 = std.perf.now_ns()
+        list_samples.push(t1 - t0)
+    }
+    let list_total = std.perf.now_ns() - list_start
+    print_bench_row("query    tasks:list ", mut list_samples, list_total)?
+
+    // 3. Query benchmark: tasks:stats
+    let stats_samples: Vec<u64> = Vec.with_capacity(iterations)
+    let stats_start = std.perf.now_ns()
+    for i in 0..iterations {
+        let _ = i
+        let t0 = std.perf.now_ns()
+        let _ = get_stats(base_url, auth_token)?
+        let t1 = std.perf.now_ns()
+        stats_samples.push(t1 - t0)
+    }
+    let stats_total = std.perf.now_ns() - stats_start
+    print_bench_row("query    tasks:stats", mut stats_samples, stats_total)?
+
+    let allocs_after = std.perf.heap_allocs()
+    let bytes_after = std.perf.heap_bytes()
+    let cleaned = clear_bench(base_url, prefix, auth_token)?
+
+    std.sys.Stdio.write_out("Client heap during bench: allocs=${allocs_after - allocs_before}, bytes=${bytes_after - bytes_before}\n")?
+    std.sys.Stdio.write_out("Cleaned up ${cleaned.deleted.to_u64()} benchmark tasks.\n")?
+}
+
+priv fn dispatch_cli(base_url: str, mode: str, iters: u64, auth_token: Option<str>) -> u8 needs { http.Client, std.sys.Stdio } {
+    if mode == "bench" {
+        let ok = run_bench(base_url, iters, auth_token) catch {
+            e => {
+                let _ = e
+                let _ = std.sys.Stdio.eprintln("Benchmark failed (check CONVEX_URL and server status)")
+                return 1
+            }
+        }
+        let _ = ok
+        0
+    } else {
+        let ok = run_demo(base_url, auth_token) catch {
+            e => {
+                let _ = e
+                let _ = std.sys.Stdio.eprintln("Demo failed (check CONVEX_URL and server status)")
+                return 1
+            }
+        }
+        let _ = ok
+        0
+    }
+}
+
+pub fn main() -> u8 {
+    let base_url = provide { std.sys.Host } { std.sys.Env.var("CONVEX_URL") ?? "http://127.0.0.1:3210" }
+    let auth_token = provide { std.sys.Host } { std.sys.Env.var("CONVEX_AUTH_TOKEN") }
+    let allow_private = provide { std.sys.Host } { (std.sys.Env.var("CONVEX_ALLOW_PRIVATE_IPS") ?? "") == "1" }
+    let args = provide { std.sys.Host } { std.os.args() }
+    let mode = if args.len() > 0 { args[0] } else { "demo" }
+    let iters = if args.len() > 1 { std.num.parse_u64(args[1]) ?? 50 } else { 50 }
+
+    if base_url.starts_with("http://") || allow_private {
+        let cfg = http.ClientFetchConfig { allow_http: base_url.starts_with("http://"), allow_private_ips: true }
+        provide { std.sys.Host, http.DnsLookup, http.ClientFetch(cfg) } {
+            dispatch_cli(base_url, mode, iters, auth_token)
+        }
+    } else {
+        provide { http.Client.Host } {
+            dispatch_cli(base_url, mode, iters, auth_token)
+        }
+    }
+}
+
+test "add_task parses Convex mutation envelope" {
+    provide { http.Client.Stub(.empty()) } {
+        http.ClientStubCtrl.on_post("/api/mutation", 200, r#"{"status":"success","value":{"id":"task_1"}}"#)
+        let res = add_task("http://local", "hello convex", .None)?
+        assert res.id == "task_1"
+    }
+}
+
+test "list_tasks parses Convex query envelope" {
+    provide { http.Client.Stub(.empty()) } {
+        http.ClientStubCtrl.on_post(
+            "/api/query",
+            200,
+            r#"{"status":"success","value":[{"_id":"task_1","text":"Write docs","isCompleted":false,"createdAt":1735142400000}]}"#,
+        )
+        let tasks = list_tasks("http://local", 10, .None)?
+        assert tasks.len() == 1
+        assert tasks[0].text == "Write docs"
+    }
+}
+
+test "percentile_ns computes sorted quantiles" {
+    let v: Vec<u64> = [100, 200, 300, 400, 500]
+    assert percentile_ns(v, 50) == 300
+    assert percentile_ns(v, 95) == 400
+    assert percentile_ns(v, 100) == 500
+}

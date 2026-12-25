@@ -1,0 +1,16 @@
+node_modules/
+dist/
+target/
+blood-convex-demo
+blood-convex-realtime
+vendor/lib/libconvex_ffi.a
+vendor/lib/*.so
+.env
+.env.*
+.convex/
+screenshots-live/
+skill-notes/
+*.bundle
+.DS_Store
+**/vendor/lib/libconvex_ffi.a
+**/vendor/lib/*.so

@@ -1,0 +1,28 @@
+{
+  "name": "blood-convex-guide",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "convex:dev": "npx convex dev",
+    "deploy": "npx convex deploy -y && npx @convex-dev/static-hosting deploy --skip-convex",
+    "local-api": "node scripts/local-convex-http.mjs"
+  },
+  "dependencies": {
+    "@convex-dev/static-hosting": "^0.2.2",
+    "convex": "^1.52.0",
+    "marked": "^18.4.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "playwright-core": "^1.66.1",
+    "typescript": "^5.7.3",
+    "vite": "^6.1.0"
+  }
+}

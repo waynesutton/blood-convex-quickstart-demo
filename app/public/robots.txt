@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://quirky-jaguar-837.convex.site/sitemap.xml

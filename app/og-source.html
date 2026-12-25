@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 1200px;
+    height: 630px;
+    overflow: hidden;
+  }
+  body {
+    background: #08080a;
+    color: #f4f2ee;
+    font-family: "Liberation Mono", "DejaVu Sans Mono", Consolas, monospace;
+    position: relative;
+  }
+  .mist {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 520px 360px at 84% 16%, rgba(168, 18, 38, 0.34), transparent 72%),
+      radial-gradient(ellipse 460px 300px at 70% 82%, rgba(125, 12, 28, 0.24), transparent 70%),
+      radial-gradient(ellipse 380px 240px at 14% 88%, rgba(40, 48, 60, 0.22), transparent 72%);
+  }
+  .ascii-layer {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    padding: 16px 22px;
+    font-size: 14px;
+    line-height: 17px;
+    letter-spacing: 2px;
+    color: rgba(220, 31, 58, 0.16);
+    white-space: pre;
+    overflow: hidden;
+    user-select: none;
+  }
+  .wrap {
+    position: relative;
+    z-index: 2;
+    padding: 62px 76px 50px;
+    height: 630px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .brand-row {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+  .drop {
+    width: 78px;
+    height: 98px;
+    flex-shrink: 0;
+  }
+  h1 {
+    margin: 0;
+    font-family: Impact, "Arial Black", "Liberation Sans", Arial, sans-serif;
+    font-size: 112px;
+    line-height: 0.92;
+    letter-spacing: 0.015em;
+    font-weight: 900;
+    color: #dc1f3a;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  h1 .plus {
+    color: #f4f2ee;
+    margin: 0 6px;
+  }
+  .copy {
+    margin: 34px 0 0;
+    font-size: 33px;
+    line-height: 1.72;
+    color: #f4f2ee;
+    letter-spacing: -0.01em;
+  }
+  .hl {
+    display: inline-block;
+    background: #dc1f3a;
+    color: #08080a;
+    font-weight: 700;
+    line-height: 1.16;
+    padding: 2px 12px 4px;
+    margin: 0 2px;
+    letter-spacing: 0.02em;
+    border-radius: 2px;
+  }
+  .foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 21px;
+    color: #9e9a94;
+    letter-spacing: 0.01em;
+  }
+  .foot .site {
+    color: #c8c3bc;
+  }
+</style>
+</head>
+<body>
+  <div class="mist"></div>
+  <pre class="ascii-layer" id="ascii"></pre>
+  <div class="wrap">
+    <div>
+      <div class="brand-row">
+        <svg class="drop" viewBox="0 0 80 100" aria-hidden="true">
+          <path d="M40 4 C40 4 74 44 74 65 C74 84 59 96 40 96 C21 96 6 84 6 65 C6 44 40 4 40 4 Z" fill="#dc1f3a"/>
+        </svg>
+        <h1>BLOOD<span class="plus">+</span>CONVEX</h1>
+      </div>
+      <div class="copy">
+        build native Blood apps on Convex<br/>
+        with <span class="hl">QUICKSTART</span> and <span class="hl">HTTP API</span>.<br/>
+        <span class="hl">REALTIME FFI</span> over convex-rs WebSockets.<br/>
+        <span class="hl">LIVE DEMO</span> and verified benchmarks.
+      </div>
+    </div>
+    <div class="foot">
+      <span>unofficial alpha · not for production use</span>
+      <span class="site">quirky-jaguar-837.convex.site</span>
+    </div>
+  </div>
+  <script>
+    const ramp = " .:+*%#@";
+    const cols = 108, rows = 36;
+    let out = "";
+    for (let r = 0; r < rows; r++) {
+      let line = "";
+      for (let c = 0; c < cols; c++) {
+        const nx = c / cols, ny = r / rows;
+        const rightEdge = nx > 0.72 ? (nx - 0.72) * 3.1 : 0;
+        const leftDrip = nx < 0.07 ? (0.07 - nx) * 9.0 * (ny < 0.72 ? 1 : 0.2) : 0;
+        const bottomPool = ny > 0.78 ? (ny - 0.78) * 3.2 : 0;
+        const v = Math.max(rightEdge, leftDrip, bottomPool);
+        const h = Math.abs(Math.sin(c * 12.9898 + r * 78.233) * 43758.5453) % 1;
+        if (v > 0.18 && h < v * 0.65) {
+          line += ramp[Math.min(ramp.length - 1, Math.max(1, Math.floor(v * 7)))];
+        } else {
+          line += " ";
+        }
+      }
+      out += line + "\n";
+    }
+    document.getElementById("ascii").textContent = out;
+  </script>
+</body>
+</html>

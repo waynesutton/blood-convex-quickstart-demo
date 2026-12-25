@@ -1,0 +1,18 @@
+Package {
+    name: "blood_realtime"
+    version: "0.1.0"
+    entry: "blood_realtime.main"
+    ffi: Ffi {
+        symbols: ["convex_*"]
+        linux: Link {
+            lib_dirs: ["vendor/lib"]
+            libs: ["convex_ffi", "dl", "m"]
+            ld_flags: ["-pthread"]
+        }
+        macos: Link {
+            lib_dirs: ["vendor/lib"]
+            libs: ["convex_ffi"]
+            ld_flags: ["-pthread"]
+        }
+    }
+}
