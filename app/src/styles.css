@@ -767,3 +767,35 @@ html[data-theme="light"] .footer-repo svg {
 html[data-theme="blood"] .site-footer-inner a.footer-repo {
   color: #dc1f3a;
 }
+
+.header-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.header-repo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 4px;
+  color: #dc1f3a;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  transition: color 0.15s ease, opacity 0.15s ease;
+}
+
+.header-repo:hover {
+  color: #ff4763;
+}
+
+.header-repo:focus-visible {
+  outline: 2px solid #dc1f3a;
+  outline-offset: 2px;
+  border-radius: 4px;
+}

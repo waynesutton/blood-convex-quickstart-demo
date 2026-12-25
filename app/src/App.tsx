@@ -103,9 +103,22 @@ export function App() {
               ))}
             </div>
           </nav>
-          <button
-            type="button"
-            className="theme-toggle"
+          <div className="header-actions">
+            <a
+              className="header-repo"
+              href="https://github.com/waynesutton/blood-convex-quickstart-demo"
+              target="_blank"
+              rel="noreferrer"
+              aria-label="Open blood-convex-quickstart-demo repository on GitHub"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 1.5C6.2 1.5 1.5 6.2 1.5 12c0 4.64 3.01 8.58 7.18 9.97.52.1.72-.23.72-.5 0-.25-.01-.92-.01-1.8-2.92.63-3.54-1.41-3.54-1.41-.48-1.21-1.16-1.53-1.16-1.53-.95-.65.07-.64.07-.64 1.05.07 1.6 1.08 1.6 1.08.93 1.6 2.45 1.14 3.05.87.09-.68.36-1.14.66-1.4-2.33-.27-4.78-1.17-4.78-5.19 0-1.15.41-2.09 1.08-2.82-.11-.27-.47-1.33.1-2.78 0 0 .88-.28 2.89 1.08a10.04 10.04 0 0 1 5.26 0c2-1.36 2.88-1.08 2.88-1.08.58 1.45.22 2.51.11 2.78.67.73 1.08 1.67 1.08 2.82 0 4.03-2.46 4.92-4.8 5.18.38.33.71.97.71 1.95 0 1.41-.01 2.55-.01 2.9 0 .28.19.61.72.5A10.51 10.51 0 0 0 22.5 12c0-5.8-4.7-10.5-10.5-10.5Z" />
+              </svg>
+              <span>Repo</span>
+            </a>
+            <button
+              type="button"
+              className="theme-toggle"
             onClick={() => setTheme(theme === "blood" ? "light" : "blood")}
             aria-label={theme === "blood" ? "Switch to light mode" : "Switch to Blood theme"}
           >
@@ -120,7 +133,8 @@ export function App() {
               </svg>
             )}
             {theme === "blood" ? "Light mode" : "Blood theme"}
-          </button>
+            </button>
+          </div>
         </div>
       </header>
 
