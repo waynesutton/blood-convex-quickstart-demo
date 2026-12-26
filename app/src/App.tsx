@@ -3,6 +3,7 @@ import { DemoPanel } from "./DemoPanel";
 import { MarkdownView } from "./MarkdownView";
 import { GothicAsciiCanvas } from "./GothicAsciiCanvas";
 import { FooterAsciiCanvas } from "./FooterAsciiCanvas";
+import { AGENT_PROMPT } from "./agentPrompt";
 import quickstartMd from "../../QUICKSTART.md?raw";
 import docsMd from "../../DOCS.md?raw";
 import resourcesMd from "../../RESOURCES.md?raw";
@@ -29,6 +30,32 @@ function readTheme(): ThemeId {
 export function App() {
   const [tab, setTab] = useState<TabId>("demo");
   const [theme, setTheme] = useState<ThemeId>(readTheme);
+  const [copied, setCopied] = useState(false);
+
+  async function copyPrompt() {
+    let ok = false;
+    try {
+      await navigator.clipboard.writeText(AGENT_PROMPT);
+      ok = true;
+    } catch {
+      const area = document.createElement("textarea");
+      area.value = AGENT_PROMPT;
+      area.setAttribute("readonly", "");
+      area.style.position = "fixed";
+      area.style.left = "-9999px";
+      document.body.appendChild(area);
+      area.select();
+      try {
+        ok = document.execCommand("copy");
+      } catch {
+        ok = false;
+      }
+      document.body.removeChild(area);
+    }
+    if (!ok) return;
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 2000);
+  }
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
@@ -104,6 +131,24 @@ export function App() {
             </div>
           </nav>
           <div className="header-actions">
+            <button
+              type="button"
+              className="copy-prompt"
+              onClick={() => void copyPrompt()}
+              aria-label={copied ? "Agent prompt copied" : "Copy agent prompt"}
+            >
+              {copied ? (
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+              ) : (
+                <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 2 C12 2 20 11 20 15.5 C20 19.6 16.4 22 12 22 C7.6 22 4 19.6 4 15.5 C4 11 12 2 12 2 Z" fill="#dc1f3a" />
+                </svg>
+              )}
+              <span>{copied ? "Copied" : "Copy prompt"}</span>
+            </button>
+            <span className="sr-only" aria-live="polite">{copied ? "Agent prompt copied" : ""}</span>
             <a
               className="header-repo"
               href="https://github.com/waynesutton/blood-convex-quickstart-demo"
