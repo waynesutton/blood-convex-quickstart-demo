@@ -8,6 +8,7 @@ References (read these before writing Blood or Convex code):
 - Live docs and demo: https://quirky-jaguar-837.convex.site
 - Blood language: https://github.com/anomalyco/blood
 - Current Convex docs index: https://docs.convex.dev/llms.txt
+- Optional, only when migrating existing standalone pure TS/JS/Python/Rust/Go/C/Ruby/Bash helpers into \`.blood\`: https://github.com/vincentkoc/blood-anything (\`@vincentkoc/blood-anything\`) with native differential testing. It targets Blood \`0.0.19\`, runs code unsandboxed (trusted repos only), and does not port async I/O, \`ctx.db\` Convex functions, or HTTP/WebSocket FFI clients.
 
 Start:
 1. Check the local toolchain: blood --version, node -v, npx convex --version.

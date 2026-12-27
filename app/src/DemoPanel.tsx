@@ -499,6 +499,14 @@ export function DemoPanel() {
             </div>
           </article>
           <article className="demo-card">
+            <h3>BloodHeroUI</h3>
+            <p>Porabuild's HeroUI v3 design system built on Blood. The same 74 components run on macOS, Windows, Linux, and the web, with a live component gallery. Version 0.1.6, Apache-2.0, Blood 0.0.23.</p>
+            <div className="demo-links">
+              <a href="https://porabuild.com/bloodheroui" target="_blank" rel="noopener noreferrer">Demo</a>
+              <a href="https://github.com/Porabuild/BloodHeroUI" target="_blank" rel="noopener noreferrer">GitHub</a>
+            </div>
+          </article>
+          <article className="demo-card">
             <h3>KidOS</h3>
             <p>A read-only Debian OS for old laptops built for a two-year-old, booting into one fullscreen app written in Blood and C with five felt-and-paper games and a 30-minute play timer.</p>
             <div className="demo-links">

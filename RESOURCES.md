@@ -48,4 +48,6 @@ All Convex links below are verified against [`https://docs.convex.dev/llms.txt`]
 
 ## Related Community Experiments
 
+- [blood-anything](https://github.com/vincentkoc/blood-anything) by Vincent Koc — CLI, agent skill, and read-only MCP server for porting standalone pure functions (TS/JS, Python, Rust, Go, C, Ruby, Bash) to `.blood` with native differential testing. Unaffiliated community tool.
+
 - [New Languages on Convex: One Todo App, Ten Languages](https://tremendous-rook-16.convex.site/) — Live Convex mutation & action benchmark comparing Blood (compiled to WebAssembly), zerolang, Ultra, Metal, Rust, and TypeScript
