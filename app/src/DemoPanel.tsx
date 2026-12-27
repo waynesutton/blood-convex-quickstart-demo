@@ -68,7 +68,7 @@ function summarize(label: string, samples: number[], totalMs: number): BenchRow 
   };
 }
 
-export function DemoPanel() {
+export function DemoPanel({ onOpenCatalog }: { onOpenCatalog: () => void }) {
   const convex = useConvex();
   const tasks = useQuery(api.tasks.list, { limit: 25 });
   const stats = useQuery(api.tasks.stats, {});
@@ -444,76 +444,24 @@ export function DemoPanel() {
         </p>
       </section>
 
-      <section className="section-card">
-        <h2>Recent Blood Demos</h2>
-        <p className="sub">
-          Posts from the Blood community, with the demo or source when the author shared one.
-        </p>
-        <div className="demo-cards">
-          <article className="demo-card">
-            <h3>Hemoglobin browser</h3>
-            <p>
-              A web browser built from scratch in Blood, with no Chromium, WebKit, or Gecko. HTML, CSS, JavaScript, WebAssembly, layout, rendering, and networking are implemented in Blood. Linux for now, and still early.
-            </p>
-            <div className="demo-links">
-              <a href="https://x.com/promptsson/status/2136504620117578214" target="_blank" rel="noopener noreferrer">X post</a>
-            </div>
-          </article>
-          <article className="demo-card">
-            <h3>A million zombies in the browser</h3>
-            <p>A browser demo of a million zombies, coded with Blood.</p>
-            <div className="demo-links">
-              <a href="https://x.com/webdevcody/status/2135598897875603802" target="_blank" rel="noopener noreferrer">X post</a>
-            </div>
-          </article>
-          <article className="demo-card">
-            <h3>Browser mini-game</h3>
-            <p>A mini-game you can play in the browser, written entirely in Blood.</p>
-            <div className="demo-links">
-              <a href="https://x.com/0x_tino/status/2135621672841433426" target="_blank" rel="noopener noreferrer">X post</a>
-              <a href="https://blood-patch-six.tino-works.workers.dev/" target="_blank" rel="noopener noreferrer">Play</a>
-            </div>
-          </article>
-          <article className="demo-card">
-            <h3>Fingerbeat heart rate reader</h3>
-            <p>Pulse from a fingertip on a phone camera. The beat-finding math is Blood compiled to WebAssembly. The author says it is not for medical use.</p>
-            <div className="demo-links">
-              <a href="https://x.com/threebdev/status/2135770196275335511" target="_blank" rel="noopener noreferrer">X post</a>
-              <a href="https://fingerbeat.threeb.dev" target="_blank" rel="noopener noreferrer">Try it</a>
-              <a href="https://github.com/threebdev/fingerbeat" target="_blank" rel="noopener noreferrer">Code</a>
-            </div>
-          </article>
-          <article className="demo-card">
-            <h3>Eda file browser</h3>
-            <p>A Ranger-like terminal file browser written in Blood.</p>
-            <div className="demo-links">
-              <a href="https://x.com/aar0naut1/status/2135532239832416527" target="_blank" rel="noopener noreferrer">X post</a>
-              <a href="https://github.com/ashaney/eda" target="_blank" rel="noopener noreferrer">Code</a>
-            </div>
-          </article>
-          <article className="demo-card">
-            <h3>Siren diagram renderer</h3>
-            <p>A Mermaid CLI rewrite in Blood that does not boot Chromium. The author reports a 2.32 MiB single binary.</p>
-            <div className="demo-links">
-              <a href="https://x.com/bilalbayram/status/2136560882268430788" target="_blank" rel="noopener noreferrer">X post</a>
-            </div>
-          </article>
-          <article className="demo-card">
-            <h3>BloodHeroUI</h3>
-            <p>Porabuild's HeroUI v3 design system built on Blood. The same 74 components run on macOS, Windows, Linux, and the web, with a live component gallery. Version 0.1.6, Apache-2.0, Blood 0.0.23.</p>
-            <div className="demo-links">
-              <a href="https://porabuild.com/bloodheroui" target="_blank" rel="noopener noreferrer">Demo</a>
-              <a href="https://github.com/Porabuild/BloodHeroUI" target="_blank" rel="noopener noreferrer">GitHub</a>
-            </div>
-          </article>
-          <article className="demo-card">
-            <h3>KidOS</h3>
-            <p>A read-only Debian OS for old laptops built for a two-year-old, booting into one fullscreen app written in Blood and C with five felt-and-paper games and a 30-minute play timer.</p>
-            <div className="demo-links">
-              <a href="https://github.com/mstaab16/kidos" target="_blank" rel="noopener noreferrer">GitHub</a>
-            </div>
-          </article>
+      <section className="section-card catalog-pointer">
+        <div>
+          <h2>Blood Demos &amp; Resources</h2>
+          <p className="sub">
+            Community demos, official Blood resources, and new projects from the last 48 hours, all in one table.
+          </p>
         </div>
+        <a
+          className="catalog-pointer-link"
+          href="/demos"
+          onClick={(e) => {
+            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+            e.preventDefault();
+            onOpenCatalog();
+          }}
+        >
+          View all demos &amp; resources
+        </a>
       </section>
     </div>
   );

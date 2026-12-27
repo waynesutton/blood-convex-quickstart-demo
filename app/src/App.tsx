@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { DemoPanel } from "./DemoPanel";
 import { MarkdownView } from "./MarkdownView";
+import { DemosResourcesPage } from "./DemosResourcesPage";
 import { GothicAsciiCanvas } from "./GothicAsciiCanvas";
 import { FooterAsciiCanvas } from "./FooterAsciiCanvas";
 import { AGENT_PROMPT } from "./agentPrompt";
@@ -8,16 +9,35 @@ import quickstartMd from "../../QUICKSTART.md?raw";
 import docsMd from "../../DOCS.md?raw";
 import resourcesMd from "../../RESOURCES.md?raw";
 
-type TabId = "demo" | "quickstart" | "docs" | "resources";
+type TabId = "demo" | "catalog" | "quickstart" | "docs" | "resources";
 
 const TABS: { id: TabId; label: string }[] = [
   { id: "demo", label: "Live Demo & Benchmarks" },
+  { id: "catalog", label: "Demos & Resources" },
   { id: "quickstart", label: "Quickstart" },
   { id: "docs", label: "Docs & FFI" },
   { id: "resources", label: "Resources" },
 ];
 
 type ThemeId = "blood" | "light";
+
+const TAB_PATHS: Record<TabId, string> = {
+  demo: "/",
+  catalog: "/demos",
+  quickstart: "/quickstart",
+  docs: "/docs",
+  resources: "/resources",
+};
+
+function readTab(): TabId {
+  const path = window.location.pathname.replace(/\/+$/, "").toLowerCase() || "/";
+  const hash = window.location.hash.replace(/^#\/?/, "").toLowerCase();
+  if (path === "/demos" || hash === "demos") return "catalog";
+  for (const id of ["quickstart", "docs", "resources"] as const) {
+    if (path === TAB_PATHS[id] || hash === id) return id;
+  }
+  return "demo";
+}
 
 function readTheme(): ThemeId {
   try {
@@ -28,7 +48,26 @@ function readTheme(): ThemeId {
 }
 
 export function App() {
-  const [tab, setTab] = useState<TabId>("demo");
+  const [tab, setTabState] = useState<TabId>(readTab);
+
+  function setTab(next: TabId) {
+    setTabState(next);
+    const target = TAB_PATHS[next];
+    if (window.location.pathname !== target || window.location.hash) {
+      window.history.pushState(null, "", target);
+    }
+    window.scrollTo(0, 0);
+  }
+
+  useEffect(() => {
+    const onPop = () => setTabState(readTab());
+    window.addEventListener("popstate", onPop);
+    window.addEventListener("hashchange", onPop);
+    return () => {
+      window.removeEventListener("popstate", onPop);
+      window.removeEventListener("hashchange", onPop);
+    };
+  }, []);
   const [theme, setTheme] = useState<ThemeId>(readTheme);
   const [copied, setCopied] = useState(false);
 
@@ -194,9 +233,10 @@ export function App() {
                   Call Convex from Blood over the HTTP API, or subscribe over WebSocket through the <code>convex-rs</code> C FFI bridge.
                 </p>
               </div>
-              <DemoPanel />
+              <DemoPanel onOpenCatalog={() => setTab("catalog")} />
             </>
           )}
+          {tab === "catalog" && <DemosResourcesPage />}
           {tab === "quickstart" && <MarkdownView markdown={quickstartMd} />}
           {tab === "docs" && <MarkdownView markdown={docsMd} />}
           {tab === "resources" && <MarkdownView markdown={resourcesMd} />}

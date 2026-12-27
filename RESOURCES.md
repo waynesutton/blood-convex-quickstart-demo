@@ -5,6 +5,10 @@
 > This is an **unofficial, experimental community guide and demo**. It is **not** an official Convex or Blood integration.
 > Blood (`anomalyco/blood`) is early pre-alpha with no backward compatibility before 1.0, and Blood's cryptography and TLS implementation (`pkg/tls`, `pkg/http`) are unaudited. **Do not use this in production.**
 
+Every Blood demo and resource on this site is listed in one table at [Demos & Resources](https://quirky-jaguar-837.convex.site/demos).
+
+**40 total: 12 Official, 28 Community.** 21 of these are new from the last 48 hours (Dec 25–27, 2026).
+
 All Convex links below are verified against [`https://docs.convex.dev/llms.txt`](https://docs.convex.dev/llms.txt). All Blood links are verified against [`https://github.com/anomalyco/blood`](https://github.com/anomalyco/blood).
 
 ## Convex Documentation (from `docs.convex.dev/llms.txt`)
@@ -39,15 +43,46 @@ All Convex links below are verified against [`https://docs.convex.dev/llms.txt`]
 - [Official Blood GitHub Repository](https://github.com/anomalyco/blood) (`anomalyco/blood`)
 - [Blood Website](https://blood-lang.org)
 - [Blood on X (`@blood_lang`)](https://x.com/blood_lang)
-- [Blood Language Guide](https://github.com/anomalyco/blood/blob/main/docs/guide/README.md)
-- [Packages & Capabilities Guide](https://github.com/anomalyco/blood/blob/main/docs/guide/packages.md)
-- [Build Targets (Native & WebAssembly)](https://github.com/anomalyco/blood/blob/main/docs/targets.md)
-- [First-Party `pkg/http` README](https://github.com/anomalyco/blood/blob/main/pkg/http/README.md)
-- [Blood Coding Agent Skill (`skills/blood/SKILL.md`)](https://github.com/anomalyco/blood/blob/main/skills/blood/SKILL.md)
-- [WebAssembly Size & Speed Benchmarks](https://github.com/anomalyco/blood/blob/main/bench/wasm/README.md)
+- [Blood Language Guide](https://github.com/anomalyco/blood/blob/HEAD/docs/guide/README.md)
+- [Packages & Capabilities Guide](https://github.com/anomalyco/blood/blob/HEAD/docs/guide/packages.md)
+- [Build Targets (Native & WebAssembly)](https://github.com/anomalyco/blood/blob/HEAD/docs/targets.md)
+- [First-Party `pkg/http` README](https://github.com/anomalyco/blood/blob/HEAD/pkg/http/README.md)
+- [Blood Coding Agent Skill (`skills/blood/SKILL.md`)](https://github.com/anomalyco/blood/blob/HEAD/skills/blood/SKILL.md)
+- [WebAssembly Size & Speed Benchmarks](https://github.com/anomalyco/blood/blob/HEAD/bench/wasm/README.md)
 
 ## Related Community Experiments
 
 - [blood-anything](https://github.com/vincentkoc/blood-anything) by Vincent Koc — CLI, agent skill, and read-only MCP server for porting standalone pure functions (TS/JS, Python, Rust, Go, C, Ruby, Bash) to `.blood` with native differential testing. Unaffiliated community tool.
 
 - [New Languages on Convex: One Todo App, Ten Languages](https://tremendous-rook-16.convex.site/) — Live Convex mutation & action benchmark comparing Blood (compiled to WebAssembly), zerolang, Ultra, Metal, Rust, and TypeScript
+
+## New in the Last 48 Hours (Dec 25–27, 2026)
+
+Also listed in the [Demos & Resources table](https://quirky-jaguar-837.convex.site/demos).
+
+### Official (Blood team)
+
+- [Bloodshot](https://github.com/anomalyco/bloodshot) — A code-first film studio written in Blood.
+- [Blood Hex beta](https://anoma.ly/hex/blood) — Hex local voice dictation rewritten in Blood, early beta for macOS, Windows, and Linux. Source: [`anomalyco/hex` branch `blood`](https://github.com/anomalyco/hex/tree/blood).
+- [blood-web](https://github.com/anomalyco/blood-web) — Unified web framework for Blood with SSG, SSR, streaming, islands, live updates, and SPA.
+- [blood-textmate](https://github.com/anomalyco/blood-textmate) — TextMate grammar (`source.blood`) for the Blood programming language.
+
+### Community
+
+- [Clot](https://github.com/isthisben/clot) — A 350 KB native macOS screen recorder and MCP server in Blood and Objective-C.
+- [bloodmotion](https://github.com/bikinmotion/bloodmotion) ([site](https://bikinmotion.id/motion-engine)) — An HTML-to-video engine written in Blood that renders without a browser.
+- [Skybleed](https://github.com/ribelo/skybleed) — Pure-Blood CLI and MCP desktop reflex runner over argos/niri, Liquid AI, and embedded PsychoScript.
+- [Vein](https://github.com/AidenGeunGeun/Vein) — A fast local transcriber for Mac, written in Blood.
+- [Bloodcast launcher](https://github.com/ChloeVPin/Bloodcast) — A small macOS launcher written in Blood, with native Liquid Glass.
+- [Bloodstream](https://github.com/erik-kroon/bloodstream) — A native Mac app written in Blood that finds a film or show and plays it while it downloads.
+- [Platelet](https://github.com/corasan/platelet) — Pixel art tool for AI agents, with a CLI and MCP server, written in Blood.
+- [Bloodcast Spotlight](https://github.com/lassejlv/bloodcast) — A Spotlight-style launcher for Mac, written in Blood.
+- [Blood Office](https://github.com/saboorsarem/Blood-Office) ([site](https://saboorsarem.github.io/Blood-Office/)) — Native desktop Writer, Calc, and Slides written in Blood.
+- [Bediz](https://github.com/code-a-man/bediz) — A high-performance 2D graphics engine written in Blood.
+- [Devour](https://github.com/fahmiirsyadk/devour) ([site](https://fahmiirsyadk.github.io/devour/)) — Logs, traces, metrics, and uptime checks in one small program written in Blood.
+- [BloodTorrent](https://github.com/Illyism/bloodtorrent) ([site](https://bloodtorrent.com)) — Native BitTorrent client, media streamer, and CastV2 TV player built in Blood.
+- [BloodKit](https://github.com/luizsdev/BloodKit) — 50 open-source projects for Blood developers, including 46 native packages.
+- [Blood Bar](https://github.com/tuancookiez-hub/blood-bar) — A Windows 11 taskbar made of liquid blood, written in Blood.
+- [bloodfetch](https://github.com/mortezaom/bloodfetch) — Minimal system info tool for Windows, Linux, and macOS, written in Blood.
+- [bloodcn](https://github.com/dazacode/bloodcn) ([components](https://dazacode.github.io/bloodcn/)) — shadcn/ui for Blood: 61 native, accessible UI components.
+- [Blood Browser](https://github.com/context-dot-dev/blood-browser) ([site](https://bloodbrowser.context.dev/)) by Yahia Bakour (@mynameisyahia) and Context.dev — Headless browser written from scratch in Blood for scraping and automation, with HTML, Markdown, screenshots, Playwright, Puppeteer, Selenium, and MCP.
