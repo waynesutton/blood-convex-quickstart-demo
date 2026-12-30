@@ -78,6 +78,24 @@ export default defineSchema({
     .index("by_repo", ["repo"])
     .index("by_createdAt", ["createdAt"]),
 
+  // X posts shown on the homepage. Each set is replaced as a whole by xPosts:replaceSet.
+  xPosts: defineTable({
+    set: v.union(v.literal("popular"), v.literal("recent")),
+    rank: v.number(),
+    postId: v.string(),
+    url: v.string(),
+    text: v.string(),
+    authorName: v.string(),
+    authorHandle: v.string(),
+    avatarUrl: v.optional(v.string()),
+    createdAt: v.number(),
+    likeCount: v.optional(v.number()),
+    repostCount: v.optional(v.number()),
+    replyCount: v.optional(v.number()),
+    viewCount: v.optional(v.number()),
+    fetchedAt: v.number(),
+  }).index("by_set_rank", ["set", "rank"]),
+
   formTokens: defineTable({
     token: v.string(),
     issuedAt: v.number(),

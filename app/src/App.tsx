@@ -4,6 +4,7 @@ import { api } from "../convex/_generated/api";
 import { DemoPanel } from "./DemoPanel";
 import { MarkdownView } from "./MarkdownView";
 import { DemosResourcesPage } from "./DemosResourcesPage";
+import { XPostsGallery } from "./XPostsGallery";
 import { GothicAsciiCanvas } from "./GothicAsciiCanvas";
 import { FooterAsciiCanvas } from "./FooterAsciiCanvas";
 import { AGENT_PROMPT } from "./agentPrompt";
@@ -328,6 +329,7 @@ export function App() {
                   <a href="/convex" onClick={(e) => navigate(e, "/convex")}>Convex Quickstart</a>
                 </p>
               </section>
+              <XPostsGallery />
               <DemosResourcesPage home onNavigate={navigate} />
             </>
           )}

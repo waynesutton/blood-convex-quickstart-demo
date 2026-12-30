@@ -21,6 +21,7 @@ import type * as review from "../review.js";
 import type * as submissions from "../submissions.js";
 import type * as tasks from "../tasks.js";
 import type * as urls from "../urls.js";
+import type * as xPosts from "../xPosts.js";
 
 import type {
   ApiFromModules,
@@ -42,6 +43,7 @@ declare const fullApi: ApiFromModules<{
   submissions: typeof submissions;
   tasks: typeof tasks;
   urls: typeof urls;
+  xPosts: typeof xPosts;
 }>;
 
 /**
