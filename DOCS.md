@@ -172,4 +172,4 @@ When benchmarking or stress-testing a Convex cloud deployment from Blood, pair c
 
 ## Docs & Resources
 
-See [`RESOURCES.md`](RESOURCES.md) for the full curated list of Convex and Blood documentation links sourced from `https://docs.convex.dev/llms.txt` and `https://github.com/anomalyco/blood`.
+See [Resources](#resources) for the full curated list of Convex and Blood documentation links sourced from `https://docs.convex.dev/llms.txt` and `https://github.com/anomalyco/blood`.

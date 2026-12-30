@@ -1,4 +1,4 @@
-# Blood + Convex Quickstart
+# Convex Quickstart (Blood + Convex)
 
 > **ALPHA — NOT FOR PRODUCTION USE — UNOFFICIAL**
 >
@@ -160,7 +160,7 @@ pub fn add_task(base_url: str, text: str) -> AddResult
 }
 ```
 
-See the complete runnable client, offline `http.Client.Stub` unit tests, and nanosecond benchmark harness in [`app/blood-client/main.blood`](app/blood-client/main.blood).
+See the complete runnable client, offline `http.Client.Stub` unit tests, and nanosecond benchmark harness in [`app/blood-client/main.blood`](https://github.com/waynesutton/blood-convex-quickstart-demo/blob/main/app/blood-client/main.blood).
 
 ## 5. Test, build, and run
 
@@ -233,8 +233,8 @@ npx convex insights --prod --json
 
 ## Docs & Resources
 
-- Full Blood + Convex technical docs: [`DOCS.md`](DOCS.md)
-- Complete curated links & references: [`RESOURCES.md`](RESOURCES.md)
+- Full Blood + Convex technical docs: [Docs & FFI](#docs)
+- Complete curated links & references: [Resources](#resources)
 - Convex docs index for AI agents & latest updates: [`https://docs.convex.dev/llms.txt`](https://docs.convex.dev/llms.txt)
 - Convex HTTP API: [`https://docs.convex.dev/http-api.md`](https://docs.convex.dev/http-api.md)
 - Convex Quickstarts: [`https://docs.convex.dev/quickstart/overview.md`](https://docs.convex.dev/quickstart/overview.md)

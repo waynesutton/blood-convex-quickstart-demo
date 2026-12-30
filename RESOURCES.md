@@ -1,11 +1,11 @@
-# Blood + Convex Docs & Resources
+# Convex Quickstart: Blood + Convex Docs & Resources
 
 > **ALPHA — NOT FOR PRODUCTION USE — UNOFFICIAL**
 >
 > This is an **unofficial, experimental community guide and demo**. It is **not** an official Convex or Blood integration.
 > Blood (`anomalyco/blood`) is early pre-alpha with no backward compatibility before 1.0, and Blood's cryptography and TLS implementation (`pkg/tls`, `pkg/http`) are unaudited. **Do not use this in production.**
 
-Every Blood demo and resource on this site is listed in one table at [Demos & Resources](https://quirky-jaguar-837.convex.site/demos), where you can filter by category, source, and type, search, and sort.
+Every Blood demo and resource on bloodbath is listed in one table on the [bloodbath homepage](https://quirky-jaguar-837.convex.site/), where you can filter by category, source, and type, search, and sort. This page is part of the [Convex Quickstart](https://quirky-jaguar-837.convex.site/convex).
 
 Categories: Apps & Desktop (14), Web & Browser (7), Dev Tools & CLI (13), UI & Graphics (4), Games & Media (10), AI & Agents (6), Libraries & Packages (4), Docs & News (6), Directories (4).
 
@@ -129,7 +129,7 @@ Official means published by the Blood team. Everything else is Community.
 
 ### Docs & News (6)
 
-- [Blood + Convex quickstart](https://github.com/waynesutton/blood-convex-quickstart-demo) ([Live demo](https://quirky-jaguar-837.convex.site/)) — Unofficial guide and live demo that calls Convex from Blood over HTTP and subscribes over WebSocket through convex-rs. · Community
+- [Convex Quickstart (Blood + Convex)](https://github.com/waynesutton/blood-convex-quickstart-demo) ([Live demo](https://quirky-jaguar-837.convex.site/convex)) — Unofficial guide and live demo that calls Convex from Blood over HTTP and subscribes over WebSocket through convex-rs. · Community
 - [Blood on X (`@blood_lang`)](https://x.com/blood_lang) · Official
 - [Blood Language Guide](https://github.com/anomalyco/blood/blob/HEAD/docs/guide/README.md) · Official
 - [Packages & Capabilities Guide](https://github.com/anomalyco/blood/blob/HEAD/docs/guide/packages.md) · Official

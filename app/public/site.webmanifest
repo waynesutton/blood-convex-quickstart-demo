@@ -1,11 +1,11 @@
 {
-  "name": "Blood + Convex Quickstart, Docs & Live Demo",
-  "short_name": "Blood + Convex",
-  "description": "Unofficial alpha guide, docs, and live demo for connecting the Blood programming language to Convex.",
+  "name": "bloodbath",
+  "short_name": "bloodbath",
+  "description": "Community index of apps, tools and resources built with Anomaly's Blood programming language.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#090909",
-  "theme_color": "#090909",
+  "background_color": "#08080a",
+  "theme_color": "#08080a",
   "icons": [
     {
       "src": "/icon-192.png",

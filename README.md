@@ -1,12 +1,14 @@
-# blood-convex-quickstart-demo
+# bloodbath
 
 > **ALPHA — NOT FOR PRODUCTION USE — UNOFFICIAL**
 >
 > Unofficial, experimental community quickstart, docs, and live demo for connecting the [Blood](https://blood-lang.org) programming language ([`anomalyco/blood`](https://github.com/anomalyco/blood)) to [Convex](https://www.convex.dev). Not affiliated with or endorsed by Convex or Blood. Blood is pre-alpha with unaudited TLS/crypto—do not use in production.
 
-![Blood + Convex Quickstart, Docs & Live Demo](app/public/og.png)
+![bloodbath: Blood apps, tools and resources](app/public/og.png)
 
-**Live Demo & Docs:** [https://quirky-jaguar-837.convex.site](https://quirky-jaguar-837.convex.site)
+**Site:** [https://bloodbath.sh](https://bloodbath.sh) (also served at [https://quirky-jaguar-837.convex.site](https://quirky-jaguar-837.convex.site))
+
+bloodbath is a community index of apps, tools and resources built with Anomaly's Blood language. The homepage (`/`) is the filterable Blood demos and resources table. The unofficial **Convex Quickstart** (guide, live tasks demo, benchmarks, quickstart steps, docs, resources, and the Copy prompt button) lives at [`/convex`](https://quirky-jaguar-837.convex.site/convex). `/demos` redirects to the homepage and keeps its query string.
 
 ## What's in this repo
 
@@ -38,6 +40,8 @@ For building and running the native Blood HTTP client (`app/blood-client`) and r
 
 ## Links
 
-- Live site: [https://quirky-jaguar-837.convex.site](https://quirky-jaguar-837.convex.site)
+- bloodbath: [https://bloodbath.sh](https://bloodbath.sh)
+- Convex deployment URL: [https://quirky-jaguar-837.convex.site](https://quirky-jaguar-837.convex.site)
+- Convex Quickstart: [https://quirky-jaguar-837.convex.site/convex](https://quirky-jaguar-837.convex.site/convex)
 - Blood language: [blood-lang.org](https://blood-lang.org) · [`anomalyco/blood`](https://github.com/anomalyco/blood)
 - Convex docs: [docs.convex.dev](https://docs.convex.dev)

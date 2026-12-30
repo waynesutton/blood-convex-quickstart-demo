@@ -1,4 +1,4 @@
-// Blood demos and resources shown on the /demos page.
+// Blood demos and resources shown on the bloodbath homepage (/demos redirects there).
 // Official = published by the Blood team (anomalyco, @blood_lang, blood-lang.org).
 // Everything else is Community.
 
@@ -43,11 +43,11 @@ const bloodDoc = (path: string): CatalogLink => link(`https://github.com/anomaly
 export const CATALOG: CatalogEntry[] = [
   // This site
   {
-    name: "Blood + Convex quickstart",
+    name: "Convex Quickstart (Blood + Convex)",
     kind: "Demo",
     category: "Docs & News",
     repo: gh("waynesutton/blood-convex-quickstart-demo"),
-    demo: link("https://quirky-jaguar-837.convex.site/", "Live demo"),
+    demo: link("https://quirky-jaguar-837.convex.site/convex", "Live demo"),
     description: "Unofficial guide and live demo that calls Convex from Blood over HTTP and subscribes over WebSocket through convex-rs.",
     source: "Community",
   },

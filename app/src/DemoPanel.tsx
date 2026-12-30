@@ -1,4 +1,4 @@
-import { useEffect, useState, FormEvent } from "react";
+import { useEffect, useState, type FormEvent, type MouseEvent } from "react";
 import { useConvex, useMutation, useQuery } from "convex/react";
 import { api } from "../convex/_generated/api";
 import type { Id } from "../convex/_generated/dataModel";
@@ -68,7 +68,7 @@ function summarize(label: string, samples: number[], totalMs: number): BenchRow 
   };
 }
 
-export function DemoPanel({ onOpenCatalog }: { onOpenCatalog: () => void }) {
+export function DemoPanel({ onOpenCatalog }: { onOpenCatalog: (e: MouseEvent<HTMLAnchorElement>) => void }) {
   const convex = useConvex();
   const tasks = useQuery(api.tasks.list, { limit: 25 });
   const stats = useQuery(api.tasks.stats, {});
@@ -446,21 +446,17 @@ export function DemoPanel({ onOpenCatalog }: { onOpenCatalog: () => void }) {
 
       <section className="section-card catalog-pointer">
         <div>
-          <h2>Blood Demos &amp; Resources</h2>
+          <h2>bloodbath Demos</h2>
           <p className="sub">
             Community demos, official Blood resources, and community directories, all in one table.
           </p>
         </div>
         <a
           className="catalog-pointer-link"
-          href="/demos"
-          onClick={(e) => {
-            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-            e.preventDefault();
-            onOpenCatalog();
-          }}
+          href="/"
+          onClick={onOpenCatalog}
         >
-          View all demos &amp; resources
+          View all Blood demos
         </a>
       </section>
     </div>

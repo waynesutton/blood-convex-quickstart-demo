@@ -105,7 +105,7 @@ function LinkCell({ entry, field }: { entry: CatalogEntry; field: "repo" | "demo
   );
 }
 
-export function DemosResourcesPage() {
+export function DemosResourcesPage({ home = false }: { home?: boolean }) {
   const [view, setView] = useState<CatalogView>(readView);
   const searchRef = useRef<HTMLInputElement>(null);
 
@@ -152,27 +152,29 @@ export function DemosResourcesPage() {
     CATALOG.filter((e) => matches(e, skip) && test(e)).length;
 
   return (
-    <div className="catalog-page">
-      <div className="hero">
-        <h1>Blood Demos &amp; Resources</h1>
-        <p>
-          Every Blood demo and resource collected on this site. Entries marked New were created or announced since Dec 27, 2026 (as of the Dec 29, 2026 scan).
-          Official means published by the Blood team. Everything else is Community.
-        </p>
-        <p className="catalog-total" aria-live="polite">
-          <strong className="catalog-total-number">{CATALOG.length} total</strong>
-          <span className="catalog-total-breakdown">
-            {official} Official · {community} Community · {fresh} New since Dec 27
-          </span>
-          {filtered ? (
-            <span className="catalog-total-showing">
-              Showing {rows.length} of {CATALOG.length} total
+    <div className="catalog-page" id="demos">
+      {!home && (
+        <div className="hero">
+          <h1>Blood Demos &amp; Resources</h1>
+          <p>
+            Every Blood demo and resource collected on this site. Entries marked New were created or announced since Dec 27, 2026 (as of the Dec 29, 2026 scan).
+            Official means published by the Blood team. Everything else is Community.
+          </p>
+          <p className="catalog-total" aria-live="polite">
+            <strong className="catalog-total-number">{CATALOG.length} total</strong>
+            <span className="catalog-total-breakdown">
+              {official} Official · {community} Community · {fresh} New since Dec 27
             </span>
-          ) : (
-            <span className="sr-only">Showing {rows.length} of {CATALOG.length} total</span>
-          )}
-        </p>
-      </div>
+            {filtered ? (
+              <span className="catalog-total-showing">
+                Showing {rows.length} of {CATALOG.length} total
+              </span>
+            ) : (
+              <span className="sr-only">Showing {rows.length} of {CATALOG.length} total</span>
+            )}
+          </p>
+        </div>
+      )}
 
       <section className="section-card" aria-labelledby="catalog-heading">
         <div className="catalog-toolbar">
