@@ -5,6 +5,20 @@
 export type CatalogSource = "Official" | "Community";
 export type CatalogKind = "Demo" | "Resource";
 
+export const CATALOG_CATEGORIES = [
+  { id: "apps", label: "Apps & Desktop" },
+  { id: "web", label: "Web & Browser" },
+  { id: "devtools", label: "Dev Tools & CLI" },
+  { id: "ui", label: "UI & Graphics" },
+  { id: "games", label: "Games & Media" },
+  { id: "ai", label: "AI & Agents" },
+  { id: "libraries", label: "Libraries & Packages" },
+  { id: "docs", label: "Docs & News" },
+  { id: "directories", label: "Directories" },
+] as const;
+
+export type CatalogCategoryId = (typeof CATALOG_CATEGORIES)[number]["id"];
+
 export interface CatalogLink {
   href: string;
   label: string;
@@ -13,6 +27,7 @@ export interface CatalogLink {
 export interface CatalogEntry {
   name: string;
   kind: CatalogKind;
+  category: (typeof CATALOG_CATEGORIES)[number]["label"];
   repo?: CatalogLink;
   demo?: CatalogLink;
   description: string;
@@ -30,6 +45,7 @@ export const CATALOG: CatalogEntry[] = [
   {
     name: "Blood + Convex quickstart",
     kind: "Demo",
+    category: "Docs & News",
     repo: gh("waynesutton/blood-convex-quickstart-demo"),
     demo: link("https://quirky-jaguar-837.convex.site/", "Live demo"),
     description: "Unofficial guide and live demo that calls Convex from Blood over HTTP and subscribes over WebSocket through convex-rs.",
@@ -40,6 +56,7 @@ export const CATALOG: CatalogEntry[] = [
   {
     name: "Switchblade",
     kind: "Demo",
+    category: "Apps & Desktop",
     repo: gh("anomalyco/switchblade"),
     demo: link("https://anoma.ly/switchblade/", "Try it"),
     description: "Native keyboard launcher written in Blood for opening apps, finding files, and searching the clipboard on macOS, Windows, and Linux.",
@@ -49,6 +66,7 @@ export const CATALOG: CatalogEntry[] = [
   {
     name: "blood-discord-bot",
     kind: "Resource",
+    category: "AI & Agents",
     repo: gh("anomalyco/blood-discord-bot"),
     description: "Zero-dependency Discord REST API v10 MCP server written in Blood.",
     source: "Official",
@@ -57,6 +75,7 @@ export const CATALOG: CatalogEntry[] = [
   {
     name: "Bleed",
     kind: "Demo",
+    category: "Web & Browser",
     repo: gh("R44VC0RP/bleed"),
     demo: link("https://bleed.build/", "Site"),
     description: "Free browser design tool written in Blood by Ryan Vogel, with layout, photo editing, live shaders, and code on one canvas.",
@@ -66,6 +85,7 @@ export const CATALOG: CatalogEntry[] = [
   {
     name: "Transfuse",
     kind: "Demo",
+    category: "Dev Tools & CLI",
     repo: gh("s-kris/transfuse"),
     demo: link("https://x.com/_skris/status/2137915490198814955", "X post"),
     description: "A 1.8 MB API client written in Blood for Mac, Windows, and Linux that imports Postman and Bruno collections.",
@@ -75,6 +95,7 @@ export const CATALOG: CatalogEntry[] = [
   {
     name: "bloodpdf",
     kind: "Resource",
+    category: "Libraries & Packages",
     repo: gh("ilyasakin/bloodpdf"),
     demo: link("https://ilyasakin.dev/bloodpdf/", "Site"),
     description: "Pure-Blood engine that converts HTML5 and CSS3 into PDF 1.7, including in WebAssembly.",
@@ -84,6 +105,7 @@ export const CATALOG: CatalogEntry[] = [
   {
     name: "BloodLust",
     kind: "Demo",
+    category: "Apps & Desktop",
     repo: gh("yappologistic/BloodLust"),
     description: "Native download manager for Linux, Windows, and macOS, with parallel downloads, resume support, and queues.",
     source: "Community",
@@ -92,6 +114,7 @@ export const CATALOG: CatalogEntry[] = [
   {
     name: "BloodVault",
     kind: "Demo",
+    category: "Apps & Desktop",
     repo: gh("DevModee/BloodVault"),
     description: "Native Windows app written in Blood for Markdown notes, opening Obsidian vaults with backlinks, tags, and search.",
     source: "Community",
@@ -100,6 +123,7 @@ export const CATALOG: CatalogEntry[] = [
   {
     name: "bloodrawr",
     kind: "Demo",
+    category: "Apps & Desktop",
     repo: gh("Ennyw/bloodrawr"),
     description: "Windows archive manager written in Blood that opens RAR, 7z, ZIP, and TAR files.",
     source: "Community",
@@ -108,6 +132,7 @@ export const CATALOG: CatalogEntry[] = [
   {
     name: "Aorta",
     kind: "Demo",
+    category: "Dev Tools & CLI",
     repo: gh("aarushvan/Aorta"),
     demo: link("https://aarush.tech/Aorta/", "Site"),
     description: "Native code editor written in Blood for Windows and Apple silicon, with VS Code shortcuts, themes, and settings.",
@@ -117,6 +142,7 @@ export const CATALOG: CatalogEntry[] = [
   {
     name: "Hermes Blood plugins",
     kind: "Resource",
+    category: "AI & Agents",
     repo: gh("SamueleBassoli/hermes-blood-plugins"),
     description: "Local Blood Browser plugins that let Hermes Agent read web pages and control a browser.",
     source: "Community",
@@ -125,6 +151,7 @@ export const CATALOG: CatalogEntry[] = [
   {
     name: "Ichr",
     kind: "Resource",
+    category: "Dev Tools & CLI",
     repo: gh("Robby56962354/ichr"),
     description: "A small editor for Blood, written in Blood, for Windows and Linux.",
     source: "Community",
@@ -133,6 +160,7 @@ export const CATALOG: CatalogEntry[] = [
   {
     name: "pdfblood",
     kind: "Resource",
+    category: "Apps & Desktop",
     repo: gh("ohernandezdev/pdfblood"),
     demo: link("https://ohernandezdev.github.io/pdfblood/", "Site"),
     description: "PDF tool written in Blood for reading, editing, merging, splitting, and converting PDFs and filling forms.",
@@ -142,6 +170,7 @@ export const CATALOG: CatalogEntry[] = [
   {
     name: "Bloodnote",
     kind: "Demo",
+    category: "Apps & Desktop",
     repo: gh("ahmed-dev25/bloodnote"),
     demo: link("https://x.com/AhmedDev25/status/2137547876830158876", "X post"),
     description: "Local-first, Obsidian-compatible Markdown notes app for Windows, written in pure Blood.",
@@ -151,6 +180,7 @@ export const CATALOG: CatalogEntry[] = [
   {
     name: "BloodSpark",
     kind: "Resource",
+    category: "Libraries & Packages",
     repo: gh("gl00mt1t4n/bloodspark"),
     description: "A tensor, autograd, and neural network library written in Blood.",
     source: "Community",
@@ -159,6 +189,7 @@ export const CATALOG: CatalogEntry[] = [
   {
     name: "Bloodstone",
     kind: "Demo",
+    category: "Apps & Desktop",
     repo: gh("TPAteeq/bloodstone"),
     demo: link("https://tpateeq.github.io/bloodstone/", "Site"),
     description: "Native Mac app written in Blood that opens Obsidian vaults as plain Markdown.",
@@ -168,6 +199,7 @@ export const CATALOG: CatalogEntry[] = [
   {
     name: "BloodBot",
     kind: "Demo",
+    category: "AI & Agents",
     repo: gh("rakazobot/bloodbot"),
     description: "Experimental native macOS AI assistant built in Blood with Metal, connecting to the self-hosted Rakazo assistant.",
     source: "Community",
@@ -176,6 +208,7 @@ export const CATALOG: CatalogEntry[] = [
   {
     name: "vkblood",
     kind: "Resource",
+    category: "Dev Tools & CLI",
     repo: gh("obselate/vkblood"),
     description: "Linux Vulkan loader, runtime validator, and C/C++ header generator written in Blood.",
     source: "Community",
@@ -184,6 +217,7 @@ export const CATALOG: CatalogEntry[] = [
   {
     name: "zrowui",
     kind: "Resource",
+    category: "UI & Graphics",
     repo: gh("StringNick/zrowui"),
     demo: link("https://ui.zrow.dev", "Site"),
     description: "GPU-rendered UI engine written in Blood for macOS, Windows, Linux, iOS, Android, and the web.",
@@ -193,6 +227,7 @@ export const CATALOG: CatalogEntry[] = [
   {
     name: "Blood Trail",
     kind: "Demo",
+    category: "Apps & Desktop",
     repo: gh("YAN-XBT/bloodtrail"),
     description: "System cleaner and monitor for Windows and Mac, written in Blood, showing memory, CPU, and app activity.",
     source: "Community",
@@ -201,6 +236,7 @@ export const CATALOG: CatalogEntry[] = [
   {
     name: "3Bloodicom",
     kind: "Demo",
+    category: "Web & Browser",
     repo: gh("threebdev/3Bloodicom"),
     demo: link("https://3bloodicom.threeb.dev", "Try it"),
     description: "DICOM library and browser viewer written in Blood for X-ray, CT, and MRI scans; not for diagnosis.",
@@ -210,6 +246,7 @@ export const CATALOG: CatalogEntry[] = [
   {
     name: "Blood Tank",
     kind: "Demo",
+    category: "Games & Media",
     repo: gh("CyrisXD/blood-tank"),
     demo: link("https://x.com/sudo_overflow/status/2137707090655535448", "X post"),
     description: "Homebrew PS5 demo in which tilting the controller sloshes blood, with physics, graphics, and sound written in Blood.",
@@ -219,6 +256,7 @@ export const CATALOG: CatalogEntry[] = [
   {
     name: "Earbleed",
     kind: "Demo",
+    category: "Games & Media",
     repo: gh("vkpdeveloper/earbleed"),
     demo: link("https://earbleed-web.vercel.app", "Web"),
     description: "Native YouTube Music player written in Blood for macOS, Windows, and Linux.",
@@ -228,6 +266,7 @@ export const CATALOG: CatalogEntry[] = [
   {
     name: "Blood Client",
     kind: "Demo",
+    category: "Dev Tools & CLI",
     repo: gh("blood-client/blood-client"),
     demo: link("https://bloodclient.app", "Site"),
     description: "Solana client written in Blood and Rust that reads every block without an RPC and checks every signature.",
@@ -239,6 +278,7 @@ export const CATALOG: CatalogEntry[] = [
   {
     name: "Hemoglobin browser",
     kind: "Demo",
+    category: "Web & Browser",
     repo: gh("G-man3207/Hemoglobin"),
     demo: link("https://www.hemoglobin.io/", "Site"),
     description: "A web browser built from scratch in Blood, with no Chromium, WebKit, or Gecko.",
@@ -247,6 +287,7 @@ export const CATALOG: CatalogEntry[] = [
   {
     name: "A million zombies in the browser",
     kind: "Demo",
+    category: "Games & Media",
     demo: link("https://x.com/webdevcody/status/2135598897875603802", "X post"),
     description: "A browser demo of a million zombies, coded with Blood.",
     source: "Community",
@@ -254,6 +295,7 @@ export const CATALOG: CatalogEntry[] = [
   {
     name: "Patch Six browser mini-game",
     kind: "Demo",
+    category: "Games & Media",
     demo: link("https://blood-patch-six.tino-works.workers.dev/", "Play"),
     description: "A mini-game you can play in the browser, written entirely in Blood.",
     source: "Community",
@@ -261,6 +303,7 @@ export const CATALOG: CatalogEntry[] = [
   {
     name: "Fingerbeat heart rate reader",
     kind: "Demo",
+    category: "Web & Browser",
     repo: gh("threebdev/fingerbeat"),
     demo: link("https://fingerbeat.threeb.dev", "Try it"),
     description: "Reads a pulse from a fingertip on a phone camera, with beat-finding math in Blood compiled to WebAssembly.",
@@ -269,6 +312,7 @@ export const CATALOG: CatalogEntry[] = [
   {
     name: "Eda file browser",
     kind: "Demo",
+    category: "Dev Tools & CLI",
     repo: gh("ashaney/eda"),
     demo: link("https://x.com/aar0naut1/status/2135532239832416527", "X post"),
     description: "A Ranger-like terminal file browser written in Blood.",
@@ -277,6 +321,7 @@ export const CATALOG: CatalogEntry[] = [
   {
     name: "Siren diagram renderer",
     kind: "Demo",
+    category: "Dev Tools & CLI",
     demo: link("https://x.com/bilalbayram/status/2136560882268430788", "X post"),
     description: "A Mermaid CLI rewrite in Blood that does not boot Chromium, reported as a 2.32 MiB single binary.",
     source: "Community",
@@ -284,6 +329,7 @@ export const CATALOG: CatalogEntry[] = [
   {
     name: "BloodHeroUI",
     kind: "Demo",
+    category: "UI & Graphics",
     repo: gh("Porabuild/BloodHeroUI"),
     demo: link("https://porabuild.com/bloodheroui", "Gallery"),
     description: "HeroUI v3 design system on Blood, with 74 components for macOS, Windows, Linux, and the web.",
@@ -292,6 +338,7 @@ export const CATALOG: CatalogEntry[] = [
   {
     name: "KidOS",
     kind: "Demo",
+    category: "Games & Media",
     repo: gh("mstaab16/kidos"),
     description: "A read-only Debian OS for old laptops that boots into one fullscreen Blood and C app with five games.",
     source: "Community",
@@ -301,6 +348,7 @@ export const CATALOG: CatalogEntry[] = [
   {
     name: "Bloodshot",
     kind: "Demo",
+    category: "Games & Media",
     repo: gh("anomalyco/bloodshot"),
     description: "A code-first film studio written in Blood.",
     source: "Official",
@@ -308,6 +356,7 @@ export const CATALOG: CatalogEntry[] = [
   {
     name: "Blood Hex beta",
     kind: "Demo",
+    category: "Apps & Desktop",
     repo: link("https://github.com/anomalyco/hex/tree/blood", "anomalyco/hex (blood)"),
     demo: link("https://anoma.ly/hex/blood", "Download"),
     description: "Hex local voice dictation rewritten in Blood, in early beta for macOS, Windows, and Linux.",
@@ -316,6 +365,7 @@ export const CATALOG: CatalogEntry[] = [
   {
     name: "blood-web",
     kind: "Resource",
+    category: "Web & Browser",
     repo: gh("anomalyco/blood-web"),
     description: "Unified web framework for Blood with SSG, SSR, streaming, islands, live updates, and SPA.",
     source: "Official",
@@ -323,6 +373,7 @@ export const CATALOG: CatalogEntry[] = [
   {
     name: "blood-textmate",
     kind: "Resource",
+    category: "Dev Tools & CLI",
     repo: gh("anomalyco/blood-textmate"),
     description: "TextMate grammar (source.blood) for the Blood programming language.",
     source: "Official",
@@ -330,6 +381,7 @@ export const CATALOG: CatalogEntry[] = [
   {
     name: "Clot",
     kind: "Demo",
+    category: "Games & Media",
     repo: gh("isthisben/clot"),
     description: "A 350 KB native macOS screen recorder and MCP server in Blood and Objective-C.",
     source: "Community",
@@ -337,6 +389,7 @@ export const CATALOG: CatalogEntry[] = [
   {
     name: "bloodmotion",
     kind: "Demo",
+    category: "Games & Media",
     repo: gh("bikinmotion/bloodmotion"),
     demo: link("https://bikinmotion.id/motion-engine", "Site"),
     description: "An HTML-to-video engine written in Blood that renders without a browser.",
@@ -345,6 +398,7 @@ export const CATALOG: CatalogEntry[] = [
   {
     name: "Skybleed",
     kind: "Demo",
+    category: "AI & Agents",
     repo: gh("ribelo/skybleed"),
     description: "Pure-Blood CLI and MCP desktop reflex runner over argos/niri, Liquid AI, and embedded PsychoScript.",
     source: "Community",
@@ -352,6 +406,7 @@ export const CATALOG: CatalogEntry[] = [
   {
     name: "Vein transcriber",
     kind: "Demo",
+    category: "Apps & Desktop",
     repo: gh("AidenGeunGeun/Vein"),
     description: "A fast local transcriber for Mac, written in Blood, that keeps audio on the machine.",
     source: "Community",
@@ -359,6 +414,7 @@ export const CATALOG: CatalogEntry[] = [
   {
     name: "Bloodcast launcher",
     kind: "Demo",
+    category: "Apps & Desktop",
     repo: gh("ChloeVPin/Bloodcast"),
     description: "A small macOS launcher written in Blood, with native Liquid Glass.",
     source: "Community",
@@ -366,6 +422,7 @@ export const CATALOG: CatalogEntry[] = [
   {
     name: "Bloodstream",
     kind: "Demo",
+    category: "Games & Media",
     repo: gh("erik-kroon/bloodstream"),
     description: "A native Mac app written in Blood that finds a film or show and plays it while it downloads.",
     source: "Community",
@@ -373,6 +430,7 @@ export const CATALOG: CatalogEntry[] = [
   {
     name: "Platelet",
     kind: "Demo",
+    category: "AI & Agents",
     repo: gh("corasan/platelet"),
     description: "Pixel art tool for AI agents: a small text file becomes sprites, views, and Godot exports, via CLI and MCP.",
     source: "Community",
@@ -380,6 +438,7 @@ export const CATALOG: CatalogEntry[] = [
   {
     name: "Bloodcast Spotlight",
     kind: "Demo",
+    category: "Apps & Desktop",
     repo: gh("lassejlv/bloodcast"),
     description: "A Spotlight-style launcher for Mac, written in Blood, and cross-platform too.",
     source: "Community",
@@ -387,6 +446,7 @@ export const CATALOG: CatalogEntry[] = [
   {
     name: "Blood Office",
     kind: "Demo",
+    category: "Apps & Desktop",
     repo: gh("saboorsarem/Blood-Office"),
     demo: link("https://saboorsarem.github.io/Blood-Office/", "Site"),
     description: "Native desktop Writer, Calc, and Slides written in Blood, reading and writing DOCX, XLSX, PPTX, and PDF.",
@@ -395,6 +455,7 @@ export const CATALOG: CatalogEntry[] = [
   {
     name: "Bediz",
     kind: "Resource",
+    category: "UI & Graphics",
     repo: gh("code-a-man/bediz"),
     description: "A high-performance 2D graphics engine written in Blood.",
     source: "Community",
@@ -402,6 +463,7 @@ export const CATALOG: CatalogEntry[] = [
   {
     name: "Devour",
     kind: "Demo",
+    category: "Dev Tools & CLI",
     repo: gh("fahmiirsyadk/devour"),
     demo: link("https://fahmiirsyadk.github.io/devour/", "Site"),
     description: "Logs, traces, metrics, and uptime checks in one small program written in Blood.",
@@ -410,6 +472,7 @@ export const CATALOG: CatalogEntry[] = [
   {
     name: "BloodTorrent",
     kind: "Demo",
+    category: "Games & Media",
     repo: gh("Illyism/bloodtorrent"),
     demo: link("https://bloodtorrent.com", "Site"),
     description: "Native BitTorrent client, media streamer, and CastV2 TV player built in Blood, with a 1.7 MB engine.",
@@ -418,6 +481,7 @@ export const CATALOG: CatalogEntry[] = [
   {
     name: "BloodKit",
     kind: "Resource",
+    category: "Libraries & Packages",
     repo: gh("luizsdev/BloodKit"),
     description: "50 open-source projects for Blood developers, including 46 native packages for Node.js, Python, and C.",
     source: "Community",
@@ -425,6 +489,7 @@ export const CATALOG: CatalogEntry[] = [
   {
     name: "Blood Bar",
     kind: "Demo",
+    category: "Apps & Desktop",
     repo: gh("tuancookiez-hub/blood-bar"),
     description: "A Windows 11 taskbar made of liquid blood, written in Blood.",
     source: "Community",
@@ -432,6 +497,7 @@ export const CATALOG: CatalogEntry[] = [
   {
     name: "bloodfetch",
     kind: "Demo",
+    category: "Dev Tools & CLI",
     repo: gh("mortezaom/bloodfetch"),
     description: "Minimal system info tool for Windows, Linux, and macOS, written in Blood.",
     source: "Community",
@@ -439,6 +505,7 @@ export const CATALOG: CatalogEntry[] = [
   {
     name: "bloodcn",
     kind: "Resource",
+    category: "UI & Graphics",
     repo: gh("dazacode/bloodcn"),
     demo: link("https://dazacode.github.io/bloodcn/", "Components"),
     description: "shadcn/ui for Blood: 61 native, accessible UI components with 8 themes in light and dark.",
@@ -447,6 +514,7 @@ export const CATALOG: CatalogEntry[] = [
   {
     name: "Blood Browser",
     kind: "Demo",
+    category: "Web & Browser",
     repo: gh("context-dot-dev/blood-browser"),
     demo: link("https://bloodbrowser.context.dev/", "Site"),
     description: "Headless browser written from scratch in Blood by Context.dev, for scraping and automation, with HTML, Markdown, screenshots, Playwright, Puppeteer, Selenium, and MCP.",
@@ -457,6 +525,7 @@ export const CATALOG: CatalogEntry[] = [
   {
     name: "Blood language repository",
     kind: "Resource",
+    category: "Dev Tools & CLI",
     repo: gh("anomalyco/blood"),
     demo: link("https://blood-lang.org", "blood-lang.org"),
     description: "Official Blood compiler and toolchain: a memory-safe language with no garbage collector.",
@@ -465,6 +534,7 @@ export const CATALOG: CatalogEntry[] = [
   {
     name: "Blood on X",
     kind: "Resource",
+    category: "Docs & News",
     demo: link("https://x.com/blood_lang", "@blood_lang"),
     description: "Official Blood account on X, where the team posts releases and community builds.",
     source: "Official",
@@ -472,6 +542,7 @@ export const CATALOG: CatalogEntry[] = [
   {
     name: "Blood Language Guide",
     kind: "Resource",
+    category: "Docs & News",
     repo: bloodDoc("docs/guide/README.md"),
     description: "Official guide to Blood syntax and core rules.",
     source: "Official",
@@ -479,6 +550,7 @@ export const CATALOG: CatalogEntry[] = [
   {
     name: "Packages and Capabilities Guide",
     kind: "Resource",
+    category: "Docs & News",
     repo: bloodDoc("docs/guide/packages.md"),
     description: "Official guide to Blood packages and capabilities.",
     source: "Official",
@@ -486,6 +558,7 @@ export const CATALOG: CatalogEntry[] = [
   {
     name: "Build Targets",
     kind: "Resource",
+    category: "Docs & News",
     repo: bloodDoc("docs/targets.md"),
     description: "Official notes on Blood native and WebAssembly build targets.",
     source: "Official",
@@ -493,6 +566,7 @@ export const CATALOG: CatalogEntry[] = [
   {
     name: "pkg/http",
     kind: "Resource",
+    category: "Libraries & Packages",
     repo: bloodDoc("pkg/http/README.md"),
     description: "README for Blood's first-party HTTP package.",
     source: "Official",
@@ -500,6 +574,7 @@ export const CATALOG: CatalogEntry[] = [
   {
     name: "Blood coding agent skill",
     kind: "Resource",
+    category: "AI & Agents",
     repo: bloodDoc("skills/blood/SKILL.md"),
     description: "Official skill that tells coding agents how to write Blood.",
     source: "Official",
@@ -507,6 +582,7 @@ export const CATALOG: CatalogEntry[] = [
   {
     name: "WebAssembly benchmarks",
     kind: "Resource",
+    category: "Docs & News",
     repo: bloodDoc("bench/wasm/README.md"),
     description: "Official WebAssembly size and speed benchmarks for Blood.",
     source: "Official",
@@ -516,6 +592,7 @@ export const CATALOG: CatalogEntry[] = [
   {
     name: "blood-anything",
     kind: "Resource",
+    category: "Dev Tools & CLI",
     repo: gh("vincentkoc/blood-anything"),
     description: "CLI, agent skill, and read-only MCP server that ports standalone pure functions to Blood with differential testing.",
     source: "Community",
@@ -523,6 +600,7 @@ export const CATALOG: CatalogEntry[] = [
   {
     name: "New Languages on Convex",
     kind: "Demo",
+    category: "Web & Browser",
     demo: link("https://tremendous-rook-16.convex.site/", "Benchmark"),
     description: "Live Convex benchmark of one todo app across Blood (WebAssembly), zerolang, Ultra, Metal, Rust, and TypeScript.",
     source: "Community",
@@ -532,6 +610,7 @@ export const CATALOG: CatalogEntry[] = [
   {
     name: "Built with Blood",
     kind: "Resource",
+    category: "Directories",
     demo: link("https://buildwithblood.com/", "Directory"),
     description: "Community directory of projects written or rewritten in Blood, with reported benchmarks and links to builders' X posts.",
     source: "Community",
@@ -539,6 +618,7 @@ export const CATALOG: CatalogEntry[] = [
   {
     name: "Built with Blood (areai51)",
     kind: "Resource",
+    category: "Directories",
     repo: gh("areai51/built-with-blood"),
     demo: link("https://areai51.github.io/built-with-blood/", "Directory"),
     description: "Community directory of Blood apps grouped by category and the software each one replaces.",
@@ -547,6 +627,7 @@ export const CATALOG: CatalogEntry[] = [
   {
     name: "Awesome Blood (hashgraph-online)",
     kind: "Resource",
+    category: "Directories",
     repo: gh("hashgraph-online/awesome-blood"),
     description: "Curated list of guides, packages, tools, and examples for the Blood programming language.",
     source: "Community",
@@ -554,6 +635,7 @@ export const CATALOG: CatalogEntry[] = [
   {
     name: "Awesome Blood (techdev009)",
     kind: "Resource",
+    category: "Directories",
     repo: gh("techdev009/awesome-blood"),
     demo: link("https://techdev009.github.io/awesome-blood/", "Directory"),
     description: "Searchable community index of Blood repositories, with curated picks and ecosystem statistics.",

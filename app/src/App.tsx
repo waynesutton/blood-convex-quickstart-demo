@@ -53,6 +53,10 @@ export function App() {
   function setTab(next: TabId) {
     setTabState(next);
     const target = TAB_PATHS[next];
+    if (next === "catalog" && tab === "catalog") {
+      window.scrollTo(0, 0);
+      return;
+    }
     if (window.location.pathname !== target || window.location.hash) {
       window.history.pushState(null, "", target);
     }
