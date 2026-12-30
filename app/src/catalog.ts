@@ -17,7 +17,7 @@ export interface CatalogEntry {
   demo?: CatalogLink;
   description: string;
   source: CatalogSource;
-  /** Created or announced Dec 25-27, 2026. */
+  /** Created or announced since Dec 27, 2026 (12:00 PM PT). */
   isNew?: boolean;
 }
 
@@ -34,6 +34,205 @@ export const CATALOG: CatalogEntry[] = [
     demo: link("https://quirky-jaguar-837.convex.site/", "Live demo"),
     description: "Unofficial guide and live demo that calls Convex from Blood over HTTP and subscribes over WebSocket through convex-rs.",
     source: "Community",
+  },
+
+  // New since Dec 27, 2026 (12:00 PM PT)
+  {
+    name: "Switchblade",
+    kind: "Demo",
+    repo: gh("anomalyco/switchblade"),
+    demo: link("https://anoma.ly/switchblade/", "Try it"),
+    description: "Native keyboard launcher written in Blood for opening apps, finding files, and searching the clipboard on macOS, Windows, and Linux.",
+    source: "Official",
+    isNew: true,
+  },
+  {
+    name: "blood-discord-bot",
+    kind: "Resource",
+    repo: gh("anomalyco/blood-discord-bot"),
+    description: "Zero-dependency Discord REST API v10 MCP server written in Blood.",
+    source: "Official",
+    isNew: true,
+  },
+  {
+    name: "Bleed",
+    kind: "Demo",
+    repo: gh("R44VC0RP/bleed"),
+    demo: link("https://bleed.build/", "Site"),
+    description: "Free browser design tool written in Blood by Ryan Vogel, with layout, photo editing, live shaders, and code on one canvas.",
+    source: "Community",
+    isNew: true,
+  },
+  {
+    name: "Transfuse",
+    kind: "Demo",
+    repo: gh("s-kris/transfuse"),
+    demo: link("https://x.com/_skris/status/2137915490198814955", "X post"),
+    description: "A 1.8 MB API client written in Blood for Mac, Windows, and Linux that imports Postman and Bruno collections.",
+    source: "Community",
+    isNew: true,
+  },
+  {
+    name: "bloodpdf",
+    kind: "Resource",
+    repo: gh("ilyasakin/bloodpdf"),
+    demo: link("https://ilyasakin.dev/bloodpdf/", "Site"),
+    description: "Pure-Blood engine that converts HTML5 and CSS3 into PDF 1.7, including in WebAssembly.",
+    source: "Community",
+    isNew: true,
+  },
+  {
+    name: "BloodLust",
+    kind: "Demo",
+    repo: gh("yappologistic/BloodLust"),
+    description: "Native download manager for Linux, Windows, and macOS, with parallel downloads, resume support, and queues.",
+    source: "Community",
+    isNew: true,
+  },
+  {
+    name: "BloodVault",
+    kind: "Demo",
+    repo: gh("DevModee/BloodVault"),
+    description: "Native Windows app written in Blood for Markdown notes, opening Obsidian vaults with backlinks, tags, and search.",
+    source: "Community",
+    isNew: true,
+  },
+  {
+    name: "bloodrawr",
+    kind: "Demo",
+    repo: gh("Ennyw/bloodrawr"),
+    description: "Windows archive manager written in Blood that opens RAR, 7z, ZIP, and TAR files.",
+    source: "Community",
+    isNew: true,
+  },
+  {
+    name: "Aorta",
+    kind: "Demo",
+    repo: gh("aarushvan/Aorta"),
+    demo: link("https://aarush.tech/Aorta/", "Site"),
+    description: "Native code editor written in Blood for Windows and Apple silicon, with VS Code shortcuts, themes, and settings.",
+    source: "Community",
+    isNew: true,
+  },
+  {
+    name: "Hermes Blood plugins",
+    kind: "Resource",
+    repo: gh("SamueleBassoli/hermes-blood-plugins"),
+    description: "Local Blood Browser plugins that let Hermes Agent read web pages and control a browser.",
+    source: "Community",
+    isNew: true,
+  },
+  {
+    name: "Ichr",
+    kind: "Resource",
+    repo: gh("Robby56962354/ichr"),
+    description: "A small editor for Blood, written in Blood, for Windows and Linux.",
+    source: "Community",
+    isNew: true,
+  },
+  {
+    name: "pdfblood",
+    kind: "Resource",
+    repo: gh("ohernandezdev/pdfblood"),
+    demo: link("https://ohernandezdev.github.io/pdfblood/", "Site"),
+    description: "PDF tool written in Blood for reading, editing, merging, splitting, and converting PDFs and filling forms.",
+    source: "Community",
+    isNew: true,
+  },
+  {
+    name: "Bloodnote",
+    kind: "Demo",
+    repo: gh("ahmed-dev25/bloodnote"),
+    demo: link("https://x.com/AhmedDev25/status/2137547876830158876", "X post"),
+    description: "Local-first, Obsidian-compatible Markdown notes app for Windows, written in pure Blood.",
+    source: "Community",
+    isNew: true,
+  },
+  {
+    name: "BloodSpark",
+    kind: "Resource",
+    repo: gh("gl00mt1t4n/bloodspark"),
+    description: "A tensor, autograd, and neural network library written in Blood.",
+    source: "Community",
+    isNew: true,
+  },
+  {
+    name: "Bloodstone",
+    kind: "Demo",
+    repo: gh("TPAteeq/bloodstone"),
+    demo: link("https://tpateeq.github.io/bloodstone/", "Site"),
+    description: "Native Mac app written in Blood that opens Obsidian vaults as plain Markdown.",
+    source: "Community",
+    isNew: true,
+  },
+  {
+    name: "BloodBot",
+    kind: "Demo",
+    repo: gh("rakazobot/bloodbot"),
+    description: "Experimental native macOS AI assistant built in Blood with Metal, connecting to the self-hosted Rakazo assistant.",
+    source: "Community",
+    isNew: true,
+  },
+  {
+    name: "vkblood",
+    kind: "Resource",
+    repo: gh("obselate/vkblood"),
+    description: "Linux Vulkan loader, runtime validator, and C/C++ header generator written in Blood.",
+    source: "Community",
+    isNew: true,
+  },
+  {
+    name: "zrowui",
+    kind: "Resource",
+    repo: gh("StringNick/zrowui"),
+    demo: link("https://ui.zrow.dev", "Site"),
+    description: "GPU-rendered UI engine written in Blood for macOS, Windows, Linux, iOS, Android, and the web.",
+    source: "Community",
+    isNew: true,
+  },
+  {
+    name: "Blood Trail",
+    kind: "Demo",
+    repo: gh("YAN-XBT/bloodtrail"),
+    description: "System cleaner and monitor for Windows and Mac, written in Blood, showing memory, CPU, and app activity.",
+    source: "Community",
+    isNew: true,
+  },
+  {
+    name: "3Bloodicom",
+    kind: "Demo",
+    repo: gh("threebdev/3Bloodicom"),
+    demo: link("https://3bloodicom.threeb.dev", "Try it"),
+    description: "DICOM library and browser viewer written in Blood for X-ray, CT, and MRI scans; not for diagnosis.",
+    source: "Community",
+    isNew: true,
+  },
+  {
+    name: "Blood Tank",
+    kind: "Demo",
+    repo: gh("CyrisXD/blood-tank"),
+    demo: link("https://x.com/sudo_overflow/status/2137707090655535448", "X post"),
+    description: "Homebrew PS5 demo in which tilting the controller sloshes blood, with physics, graphics, and sound written in Blood.",
+    source: "Community",
+    isNew: true,
+  },
+  {
+    name: "Earbleed",
+    kind: "Demo",
+    repo: gh("vkpdeveloper/earbleed"),
+    demo: link("https://earbleed-web.vercel.app", "Web"),
+    description: "Native YouTube Music player written in Blood for macOS, Windows, and Linux.",
+    source: "Community",
+    isNew: true,
+  },
+  {
+    name: "Blood Client",
+    kind: "Demo",
+    repo: gh("blood-client/blood-client"),
+    demo: link("https://bloodclient.app", "Site"),
+    description: "Solana client written in Blood and Rust that reads every block without an RPC and checks every signature.",
+    source: "Community",
+    isNew: true,
   },
 
   // Demos already on this site
@@ -98,14 +297,13 @@ export const CATALOG: CatalogEntry[] = [
     source: "Community",
   },
 
-  // New in the last 48 hours (Dec 25-27, 2026)
+  // Added Dec 25-27, 2026
   {
     name: "Bloodshot",
     kind: "Demo",
     repo: gh("anomalyco/bloodshot"),
     description: "A code-first film studio written in Blood.",
     source: "Official",
-    isNew: true,
   },
   {
     name: "Blood Hex beta",
@@ -114,7 +312,6 @@ export const CATALOG: CatalogEntry[] = [
     demo: link("https://anoma.ly/hex/blood", "Download"),
     description: "Hex local voice dictation rewritten in Blood, in early beta for macOS, Windows, and Linux.",
     source: "Official",
-    isNew: true,
   },
   {
     name: "blood-web",
@@ -122,7 +319,6 @@ export const CATALOG: CatalogEntry[] = [
     repo: gh("anomalyco/blood-web"),
     description: "Unified web framework for Blood with SSG, SSR, streaming, islands, live updates, and SPA.",
     source: "Official",
-    isNew: true,
   },
   {
     name: "blood-textmate",
@@ -130,7 +326,6 @@ export const CATALOG: CatalogEntry[] = [
     repo: gh("anomalyco/blood-textmate"),
     description: "TextMate grammar (source.blood) for the Blood programming language.",
     source: "Official",
-    isNew: true,
   },
   {
     name: "Clot",
@@ -138,7 +333,6 @@ export const CATALOG: CatalogEntry[] = [
     repo: gh("isthisben/clot"),
     description: "A 350 KB native macOS screen recorder and MCP server in Blood and Objective-C.",
     source: "Community",
-    isNew: true,
   },
   {
     name: "bloodmotion",
@@ -147,7 +341,6 @@ export const CATALOG: CatalogEntry[] = [
     demo: link("https://bikinmotion.id/motion-engine", "Site"),
     description: "An HTML-to-video engine written in Blood that renders without a browser.",
     source: "Community",
-    isNew: true,
   },
   {
     name: "Skybleed",
@@ -155,7 +348,6 @@ export const CATALOG: CatalogEntry[] = [
     repo: gh("ribelo/skybleed"),
     description: "Pure-Blood CLI and MCP desktop reflex runner over argos/niri, Liquid AI, and embedded PsychoScript.",
     source: "Community",
-    isNew: true,
   },
   {
     name: "Vein transcriber",
@@ -163,7 +355,6 @@ export const CATALOG: CatalogEntry[] = [
     repo: gh("AidenGeunGeun/Vein"),
     description: "A fast local transcriber for Mac, written in Blood, that keeps audio on the machine.",
     source: "Community",
-    isNew: true,
   },
   {
     name: "Bloodcast launcher",
@@ -171,7 +362,6 @@ export const CATALOG: CatalogEntry[] = [
     repo: gh("ChloeVPin/Bloodcast"),
     description: "A small macOS launcher written in Blood, with native Liquid Glass.",
     source: "Community",
-    isNew: true,
   },
   {
     name: "Bloodstream",
@@ -179,7 +369,6 @@ export const CATALOG: CatalogEntry[] = [
     repo: gh("erik-kroon/bloodstream"),
     description: "A native Mac app written in Blood that finds a film or show and plays it while it downloads.",
     source: "Community",
-    isNew: true,
   },
   {
     name: "Platelet",
@@ -187,7 +376,6 @@ export const CATALOG: CatalogEntry[] = [
     repo: gh("corasan/platelet"),
     description: "Pixel art tool for AI agents: a small text file becomes sprites, views, and Godot exports, via CLI and MCP.",
     source: "Community",
-    isNew: true,
   },
   {
     name: "Bloodcast Spotlight",
@@ -195,7 +383,6 @@ export const CATALOG: CatalogEntry[] = [
     repo: gh("lassejlv/bloodcast"),
     description: "A Spotlight-style launcher for Mac, written in Blood, and cross-platform too.",
     source: "Community",
-    isNew: true,
   },
   {
     name: "Blood Office",
@@ -204,7 +391,6 @@ export const CATALOG: CatalogEntry[] = [
     demo: link("https://saboorsarem.github.io/Blood-Office/", "Site"),
     description: "Native desktop Writer, Calc, and Slides written in Blood, reading and writing DOCX, XLSX, PPTX, and PDF.",
     source: "Community",
-    isNew: true,
   },
   {
     name: "Bediz",
@@ -212,7 +398,6 @@ export const CATALOG: CatalogEntry[] = [
     repo: gh("code-a-man/bediz"),
     description: "A high-performance 2D graphics engine written in Blood.",
     source: "Community",
-    isNew: true,
   },
   {
     name: "Devour",
@@ -221,7 +406,6 @@ export const CATALOG: CatalogEntry[] = [
     demo: link("https://fahmiirsyadk.github.io/devour/", "Site"),
     description: "Logs, traces, metrics, and uptime checks in one small program written in Blood.",
     source: "Community",
-    isNew: true,
   },
   {
     name: "BloodTorrent",
@@ -230,7 +414,6 @@ export const CATALOG: CatalogEntry[] = [
     demo: link("https://bloodtorrent.com", "Site"),
     description: "Native BitTorrent client, media streamer, and CastV2 TV player built in Blood, with a 1.7 MB engine.",
     source: "Community",
-    isNew: true,
   },
   {
     name: "BloodKit",
@@ -238,7 +421,6 @@ export const CATALOG: CatalogEntry[] = [
     repo: gh("luizsdev/BloodKit"),
     description: "50 open-source projects for Blood developers, including 46 native packages for Node.js, Python, and C.",
     source: "Community",
-    isNew: true,
   },
   {
     name: "Blood Bar",
@@ -246,7 +428,6 @@ export const CATALOG: CatalogEntry[] = [
     repo: gh("tuancookiez-hub/blood-bar"),
     description: "A Windows 11 taskbar made of liquid blood, written in Blood.",
     source: "Community",
-    isNew: true,
   },
   {
     name: "bloodfetch",
@@ -254,7 +435,6 @@ export const CATALOG: CatalogEntry[] = [
     repo: gh("mortezaom/bloodfetch"),
     description: "Minimal system info tool for Windows, Linux, and macOS, written in Blood.",
     source: "Community",
-    isNew: true,
   },
   {
     name: "bloodcn",
@@ -263,7 +443,6 @@ export const CATALOG: CatalogEntry[] = [
     demo: link("https://dazacode.github.io/bloodcn/", "Components"),
     description: "shadcn/ui for Blood: 61 native, accessible UI components with 8 themes in light and dark.",
     source: "Community",
-    isNew: true,
   },
   {
     name: "Blood Browser",
@@ -272,7 +451,6 @@ export const CATALOG: CatalogEntry[] = [
     demo: link("https://bloodbrowser.context.dev/", "Site"),
     description: "Headless browser written from scratch in Blood by Context.dev, for scraping and automation, with HTML, Markdown, screenshots, Playwright, Puppeteer, Selenium, and MCP.",
     source: "Community",
-    isNew: true,
   },
 
   // Official Blood resources already on this site
@@ -347,6 +525,38 @@ export const CATALOG: CatalogEntry[] = [
     kind: "Demo",
     demo: link("https://tremendous-rook-16.convex.site/", "Benchmark"),
     description: "Live Convex benchmark of one todo app across Blood (WebAssembly), zerolang, Ultra, Metal, Rust, and TypeScript.",
+    source: "Community",
+  },
+
+  // Community directories
+  {
+    name: "Built with Blood",
+    kind: "Resource",
+    demo: link("https://buildwithblood.com/", "Directory"),
+    description: "Community directory of projects written or rewritten in Blood, with reported benchmarks and links to builders' X posts.",
+    source: "Community",
+  },
+  {
+    name: "Built with Blood (areai51)",
+    kind: "Resource",
+    repo: gh("areai51/built-with-blood"),
+    demo: link("https://areai51.github.io/built-with-blood/", "Directory"),
+    description: "Community directory of Blood apps grouped by category and the software each one replaces.",
+    source: "Community",
+  },
+  {
+    name: "Awesome Blood (hashgraph-online)",
+    kind: "Resource",
+    repo: gh("hashgraph-online/awesome-blood"),
+    description: "Curated list of guides, packages, tools, and examples for the Blood programming language.",
+    source: "Community",
+  },
+  {
+    name: "Awesome Blood (techdev009)",
+    kind: "Resource",
+    repo: gh("techdev009/awesome-blood"),
+    demo: link("https://techdev009.github.io/awesome-blood/", "Directory"),
+    description: "Searchable community index of Blood repositories, with curated picks and ecosystem statistics.",
     source: "Community",
   },
 ];

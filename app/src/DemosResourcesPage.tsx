@@ -30,13 +30,13 @@ export function DemosResourcesPage() {
       <div className="hero">
         <h1>Blood Demos &amp; Resources</h1>
         <p>
-          Every Blood demo and resource collected on this site, plus {fresh} projects from the last 48 hours (Dec 25–27, 2026).
+          Every Blood demo and resource collected on this site. Entries marked New were created or announced since Dec 27, 2026 (as of the Dec 29, 2026 scan).
           Official means published by the Blood team. Everything else is Community.
         </p>
         <p className="catalog-total" aria-live="polite">
           <strong className="catalog-total-number">{CATALOG.length} total</strong>
           <span className="catalog-total-breakdown">
-            {official} Official · {community} Community · {fresh} New (48h)
+            {official} Official · {community} Community · {fresh} New since Dec 27
           </span>
           {filter !== "All" && (
             <span className="catalog-total-showing">
@@ -87,7 +87,7 @@ export function DemosResourcesPage() {
                 <tr key={entry.name}>
                   <td className="catalog-name">
                     {entry.name}
-                    {entry.isNew && <span className="catalog-new">New</span>}
+                    {entry.isNew && <span className="catalog-new" title="New since Dec 27, 2026">New</span>}
                   </td>
                   <td><LinkCell entry={entry} field="repo" /></td>
                   <td><LinkCell entry={entry} field="demo" /></td>

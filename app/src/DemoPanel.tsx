@@ -448,7 +448,7 @@ export function DemoPanel({ onOpenCatalog }: { onOpenCatalog: () => void }) {
         <div>
           <h2>Blood Demos &amp; Resources</h2>
           <p className="sub">
-            Community demos, official Blood resources, and new projects from the last 48 hours, all in one table.
+            Community demos, official Blood resources, and community directories, all in one table.
           </p>
         </div>
         <a
