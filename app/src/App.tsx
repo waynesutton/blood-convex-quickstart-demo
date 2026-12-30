@@ -40,7 +40,7 @@ const PAGE_META: Record<PageId, { title: string; description: string; path: stri
   agents: {
     title: "For agents | bloodbath",
     description:
-      "How AI agents can read bloodbath: llms.txt and llms-full.txt generated from the catalog, and a read-only, rate-limited MCP server at https://bloodbath.sh/mcp with search, entry, category, and Convex Quickstart tools.",
+      "How AI agents can read bloodbath: llms.txt and llms-full.txt generated from the catalog.",
     path: "/agents",
   },
 };
@@ -332,7 +332,7 @@ export function App() {
             </>
           )}
 
-          {page === "agents" && <AgentsPage onNavigate={navigate} />}
+          {page === "agents" && <AgentsPage />}
 
           {page === "submit" && <SubmitPage onNavigate={navigate} />}
 
@@ -422,12 +422,6 @@ export function App() {
               </a>
             </span>
             <span className="footer-note">Unofficial, not affiliated with Anomaly or the Blood team.</span>
-            <span className="footer-mcp">
-              <span>
-                MCP: <code>https://bloodbath.sh/mcp</code>
-              </span>
-              <a href="/agents" onClick={(e) => navigate(e, "/agents")}>MCP setup</a>
-            </span>
           </div>
           <div className="footer-links">
             <a href="/" onClick={(e) => navigate(e, "/")}>Demos</a>

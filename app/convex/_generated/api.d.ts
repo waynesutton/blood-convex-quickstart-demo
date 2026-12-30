@@ -16,7 +16,6 @@ import type * as draft from "../draft.js";
 import type * as duplicates from "../duplicates.js";
 import type * as http from "../http.js";
 import type * as llmsText from "../llmsText.js";
-import type * as mcp from "../mcp.js";
 import type * as quickstartContent from "../quickstartContent.js";
 import type * as review from "../review.js";
 import type * as submissions from "../submissions.js";
@@ -38,7 +37,6 @@ declare const fullApi: ApiFromModules<{
   duplicates: typeof duplicates;
   http: typeof http;
   llmsText: typeof llmsText;
-  mcp: typeof mcp;
   quickstartContent: typeof quickstartContent;
   review: typeof review;
   submissions: typeof submissions;
@@ -74,6 +72,5 @@ export declare const internal: FilterApi<
 
 export declare const components: {
   staticHosting: import("@convex-dev/static-hosting/_generated/component.js").ComponentApi<"staticHosting">;
-  mcp: import("@convex-dev/mcp/_generated/component.js").ComponentApi<"mcp">;
   rateLimiter: import("@convex-dev/rate-limiter/_generated/component.js").ComponentApi<"rateLimiter">;
 };
