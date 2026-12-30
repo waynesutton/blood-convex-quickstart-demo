@@ -1,11 +1,12 @@
 "use node";
 
 import { v } from "convex/values";
+import { getServiceToken } from "convex/server";
 import { internalAction } from "./_generated/server";
 import { internal } from "./_generated/api";
 import { githubRepo } from "./urls";
 
-const MODEL = "grok-4.3";
+const MODEL = "openai/gpt-6-luna";
 const CATEGORY_IDS = ["apps", "web", "devtools", "ui", "games", "ai", "libraries", "docs", "directories"] as const;
 type CategoryId = (typeof CATEGORY_IDS)[number];
 
@@ -189,7 +190,7 @@ function parseDraft(raw: string): { name: string; author: string; description: s
   return { name, author, description, categoryId: categoryId as CategoryId };
 }
 
-async function askGrok(input: {
+async function askModel(input: {
   url: string;
   repo?: string;
   note?: string;
@@ -197,19 +198,17 @@ async function askGrok(input: {
   description: string;
   excerpt: string;
 }): Promise<{ name: string; author: string; description: string; categoryId: CategoryId }> {
-  const key = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env?.XAI_API_KEY;
-  if (!key) throw new Error("XAI_API_KEY is not set");
-  const response = await fetch("https://api.x.ai/v1/chat/completions", {
+  const token = await getServiceToken("ai-gateway");
+  const response = await fetch("https://ai-gateway.convex.dev/v1/chat/completions", {
     method: "POST",
     headers: {
-      Authorization: `Bearer ${key}`,
+      Authorization: `Bearer ${token}`,
       "Content-Type": "application/json",
     },
     signal: AbortSignal.timeout(30000),
     body: JSON.stringify({
       model: MODEL,
       reasoning_effort: "none",
-      temperature: 0.2,
       response_format: { type: "json_object" },
       messages: [
         {
@@ -247,7 +246,7 @@ async function askGrok(input: {
     }),
   });
   const text = await response.text();
-  if (!response.ok) throw new Error(`xAI HTTP ${response.status}: ${text.slice(0, 180)}`);
+  if (!response.ok) throw new Error(`Convex AI Gateway HTTP ${response.status}: ${text.slice(0, 180)}`);
   const body = JSON.parse(text) as { choices?: { message?: { content?: string } }[] };
   const content = body.choices?.[0]?.message?.content ?? "";
   return parseDraft(content);
@@ -265,7 +264,7 @@ export const draftSubmission = internalAction({
     errors.push(...meta.errors);
     let draft: { name: string; author: string; description: string; categoryId: CategoryId } | null = null;
     try {
-      draft = await askGrok({
+      draft = await askModel({
         url: submission.url,
         repo: submission.repo,
         note: submission.note,

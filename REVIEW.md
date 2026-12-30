@@ -40,7 +40,7 @@ Rejected links stay blocked as duplicates. Running reject again is a no-op.
 
 ## Add an entry from a URL
 
-Fetches metadata, drafts the entry, and publishes it when the draft has a name, description, and category. If the draft fails, the submission stays pending so it can be approved with overrides.
+Fetches metadata, drafts the entry through the Convex AI Gateway (`openai/gpt-6-luna`), and publishes it when the draft has a name, description, and category. If the draft fails, the submission stays pending so it can be approved with overrides.
 
 ```bash
 npx convex run review:addFromUrl --prod '{"url":"https://github.com/owner/repo"}'
