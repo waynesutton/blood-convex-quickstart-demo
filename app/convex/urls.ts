@@ -64,6 +64,19 @@ export function githubRepo(normalized: string): { owner: string; repo: string } 
   }
 }
 
+export const GITHUB_REPO_ERROR = "Enter a GitHub repo link like https://github.com/owner/repo.";
+
+/** Strict validation for the optional repo field. Returns the same canonical form as normalizeUrl. */
+export function normalizeGithubRepo(raw: string): string | null {
+  const value = raw.trim();
+  if (value.length > MAX_URL_LENGTH) return null;
+  const match = /^https:\/\/github\.com\/([A-Za-z0-9][A-Za-z0-9_-]*)\/([A-Za-z0-9._-]+)\/?$/.exec(value);
+  if (!match) return null;
+  const repo = match[2].replace(/\.git$/i, "");
+  if (!repo || repo === "." || repo === "..") return null;
+  return normalizeUrl(value);
+}
+
 export function plainText(value: string, max: number): string {
   return value
     .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "")

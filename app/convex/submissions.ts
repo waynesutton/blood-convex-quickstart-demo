@@ -4,11 +4,14 @@ import { httpAction, internalMutation, mutation } from "./_generated/server";
 import { components, internal } from "./_generated/api";
 import { clientKey } from "./clientKey";
 import {
+  GITHUB_REPO_ERROR,
   MAX_URL_LENGTH,
+  normalizeGithubRepo,
   normalizeHandle,
   normalizeUrl,
   plainText,
 } from "./urls";
+import { findPriorSubmissions, matchesCatalog, submissionUrls } from "./duplicates";
 
 export const SUBMIT_PER_IP = 3;
 export const SUBMIT_DAILY_CAP = 50;
@@ -49,6 +52,7 @@ export const issueFormToken = mutation({
 export const accept = internalMutation({
   args: {
     url: v.string(),
+    repo: v.optional(v.string()),
     note: v.optional(v.string()),
     xHandle: v.optional(v.string()),
     honeypot: v.optional(v.string()),
@@ -85,6 +89,12 @@ export const accept = internalMutation({
     if (!normalizedUrl) {
       return { ok: false, code: "invalid", message: "Enter an https link." };
     }
+    let repo: string | undefined;
+    if (args.repo !== undefined && args.repo !== "") {
+      const parsed = normalizeGithubRepo(args.repo);
+      if (!parsed) return { ok: false, code: "invalid", message: GITHUB_REPO_ERROR };
+      repo = parsed;
+    }
 
     const note = args.note ? plainText(args.note, MAX_NOTE_LENGTH) : "";
     if ((args.note ?? "").trim().length > MAX_NOTE_LENGTH) {
@@ -113,8 +123,9 @@ export const accept = internalMutation({
       return { ok: false, code: "daily_cap", message: "Submissions are closed for today. Try again tomorrow." };
     }
 
+    const urls = submissionUrls({ normalizedUrl, repo });
     const catalog = await ctx.db.query("catalogEntries").collect();
-    const existing = catalog.find((entry) => entry.normalizedUrls.includes(normalizedUrl));
+    const existing = catalog.find((entry) => matchesCatalog(entry, urls));
     if (existing) {
       return {
         ok: false,
@@ -122,10 +133,7 @@ export const accept = internalMutation({
         message: `This link is already on bloodbath as ${existing.name}.`,
       };
     }
-    const prior = await ctx.db
-      .query("submissions")
-      .withIndex("by_normalizedUrl", (q) => q.eq("normalizedUrl", normalizedUrl))
-      .collect();
+    const prior = await findPriorSubmissions(ctx, urls);
     const blocking = prior.find((row) => row.status === "pending" || row.status === "rejected" || row.status === "approved");
     if (blocking) {
       const message =
@@ -141,6 +149,7 @@ export const accept = internalMutation({
     const submissionId = await ctx.db.insert("submissions", {
       url: rawUrl,
       normalizedUrl,
+      repo,
       note: note || undefined,
       xHandle,
       status: "pending",
@@ -177,8 +186,12 @@ export const submitHttp = httpAction(async (ctx, request) => {
   if (!body || typeof body !== "object" || Array.isArray(body)) {
     return json({ ok: false, code: "invalid", message: "Send JSON." }, 400);
   }
+  if (body.repo !== undefined && body.repo !== null && typeof body.repo !== "string") {
+    return json({ ok: false, code: "invalid", message: GITHUB_REPO_ERROR }, 400);
+  }
   const result = await ctx.runMutation(internal.submissions.accept, {
     url: typeof body.url === "string" ? body.url : "",
+    repo: typeof body.repo === "string" ? body.repo : undefined,
     note: typeof body.note === "string" ? body.note : undefined,
     xHandle: typeof body.xHandle === "string" ? body.xHandle : undefined,
     honeypot: typeof body.website === "string" ? body.website : typeof body.honeypot === "string" ? body.honeypot : undefined,

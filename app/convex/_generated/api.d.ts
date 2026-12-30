@@ -13,6 +13,7 @@ import type * as catalogData from "../catalogData.js";
 import type * as clientKey from "../clientKey.js";
 import type * as crons from "../crons.js";
 import type * as draft from "../draft.js";
+import type * as duplicates from "../duplicates.js";
 import type * as http from "../http.js";
 import type * as llmsText from "../llmsText.js";
 import type * as mcp from "../mcp.js";
@@ -34,6 +35,7 @@ declare const fullApi: ApiFromModules<{
   clientKey: typeof clientKey;
   crons: typeof crons;
   draft: typeof draft;
+  duplicates: typeof duplicates;
   http: typeof http;
   llmsText: typeof llmsText;
   mcp: typeof mcp;

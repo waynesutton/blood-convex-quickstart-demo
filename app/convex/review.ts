@@ -3,13 +3,15 @@ import { internalMutation, internalQuery } from "./_generated/server";
 import { internal } from "./_generated/api";
 import { categoryLabel, resolveCategory } from "./catalogData";
 import { categoryIdValidator } from "./schema";
-import { MAX_URL_LENGTH, normalizeHandle, normalizeUrl, plainText, githubRepo } from "./urls";
+import { findPriorSubmissions, matchesCatalog, submissionUrls } from "./duplicates";
+import { GITHUB_REPO_ERROR, MAX_URL_LENGTH, normalizeGithubRepo, normalizeHandle, normalizeUrl, plainText, githubRepo } from "./urls";
 import { slugify } from "./catalog";
 
 const submissionView = v.object({
   id: v.id("submissions"),
   url: v.string(),
   normalizedUrl: v.string(),
+  repo: v.union(v.string(), v.null()),
   note: v.union(v.string(), v.null()),
   xHandle: v.union(v.string(), v.null()),
   status: v.string(),
@@ -35,6 +37,7 @@ export const getSubmission = internalQuery({
     return {
       url: row.url,
       normalizedUrl: row.normalizedUrl,
+      repo: row.repo,
       note: row.note,
       publishOnDraft: row.publishOnDraft,
       status: row.status,
@@ -56,6 +59,7 @@ export const listPending = internalQuery({
         id: row._id,
         url: row.url,
         normalizedUrl: row.normalizedUrl,
+        repo: row.repo ?? null,
         note: row.note ?? null,
         xHandle: row.xHandle ?? null,
         status: row.status,
@@ -154,7 +158,8 @@ async function publishSubmission(
   }
 
   const catalog = await ctx.db.query("catalogEntries").collect();
-  const duplicate = catalog.find((entry: any) => entry.normalizedUrls.includes(submission.normalizedUrl));
+  const urls = submissionUrls(submission);
+  const duplicate = catalog.find((entry: any) => matchesCatalog(entry, urls));
   if (duplicate) {
     await ctx.db.patch(submission._id, {
       status: "approved",
@@ -169,6 +174,13 @@ async function publishSubmission(
   const repoInfo = githubRepo(submission.normalizedUrl);
   const link = { href: submission.url, label: repoInfo ? `${repoInfo.owner}/${repoInfo.repo}` : new URL(submission.normalizedUrl).hostname };
   const isRepo = Boolean(repoInfo) && new URL(submission.normalizedUrl).pathname.split("/").filter(Boolean).length === 2;
+  const suppliedRepo = submission.repo ? githubRepo(submission.repo) : null;
+  const repoLink = suppliedRepo
+    ? { href: submission.repo as string, label: `${suppliedRepo.owner}/${suppliedRepo.repo}` }
+    : isRepo ? link : undefined;
+  const demoLink = suppliedRepo
+    ? (submission.normalizedUrl === submission.repo ? undefined : link)
+    : (isRepo ? undefined : link);
   await ctx.db.insert("catalogEntries", {
     slug,
     order: maxOrder + 1,
@@ -176,14 +188,14 @@ async function publishSubmission(
     kind: "Demo",
     category: category.label,
     categoryId: category.id,
-    repo: isRepo ? link : undefined,
-    demo: isRepo ? undefined : link,
+    repo: repoLink,
+    demo: demoLink,
     description,
     source: "Community",
     isNew: true,
     addedAt: Date.now(),
     submittedBy: submission.xHandle,
-    normalizedUrls: [submission.normalizedUrl],
+    normalizedUrls: urls,
     origin: submission.origin === "direct" ? "direct" : "submission",
     submissionId: submission._id,
   });
@@ -252,6 +264,7 @@ export const publishDirect = internalMutation({
 export const addFromUrl = internalMutation({
   args: {
     url: v.string(),
+    repo: v.optional(v.string()),
     xHandle: v.optional(v.string()),
     note: v.optional(v.string()),
   },
@@ -260,6 +273,12 @@ export const addFromUrl = internalMutation({
     if (!rawUrl || rawUrl.length > MAX_URL_LENGTH) return { ok: false, error: "Enter an https link." };
     const normalizedUrl = normalizeUrl(rawUrl);
     if (!normalizedUrl) return { ok: false, error: "Enter an https link." };
+    let repo: string | undefined;
+    if (args.repo !== undefined && args.repo !== "") {
+      const parsed = normalizeGithubRepo(args.repo);
+      if (!parsed) return { ok: false, error: GITHUB_REPO_ERROR };
+      repo = parsed;
+    }
     let xHandle: string | undefined;
     if (args.xHandle?.trim()) {
       const handle = normalizeHandle(args.xHandle);
@@ -268,19 +287,26 @@ export const addFromUrl = internalMutation({
     }
 
     const catalog = await ctx.db.query("catalogEntries").collect();
-    const existing = catalog.find((entry) => entry.normalizedUrls.includes(normalizedUrl));
+    const urls = submissionUrls({ normalizedUrl, repo });
+    const existing = catalog.find((entry) => matchesCatalog(entry, urls));
     if (existing) {
       return { ok: true, duplicate: true, slug: existing.slug, name: existing.name, published: true };
     }
-    const prior = await ctx.db
-      .query("submissions")
-      .withIndex("by_normalizedUrl", (q) => q.eq("normalizedUrl", normalizedUrl))
-      .collect();
+    const prior = await findPriorSubmissions(ctx, urls);
     const pending = prior.find((row) => row.status === "pending");
     if (pending) {
-      if (!pending.publishOnDraft) await ctx.db.patch(pending._id, { publishOnDraft: true, origin: "direct" });
+      if (repo) {
+        const conflict = prior.some((row) => row.status !== "rejected" && row._id !== pending._id);
+        if (conflict || (pending.repo && pending.repo !== repo)) {
+          return { ok: false, error: "These links match different projects or a different GitHub repo. Review the pending submission first." };
+        }
+      }
+      const attachedRepo = pending.repo ?? repo;
+      if (!pending.publishOnDraft || attachedRepo !== pending.repo) {
+        await ctx.db.patch("submissions", pending._id, { publishOnDraft: true, origin: "direct", repo: attachedRepo });
+      }
       if (pending.draftStatus !== "queued") {
-        const published = await publishSubmission(ctx, { ...pending, publishOnDraft: true, origin: "direct" }, {});
+        const published = await publishSubmission(ctx, { ...pending, repo: attachedRepo, publishOnDraft: true, origin: "direct" }, {});
         return { submissionId: pending._id, ...published };
       }
       return { ok: true, submissionId: pending._id, status: "pending", draftStatus: pending.draftStatus };
@@ -293,6 +319,7 @@ export const addFromUrl = internalMutation({
     const submissionId = await ctx.db.insert("submissions", {
       url: rawUrl,
       normalizedUrl,
+      repo,
       note: args.note ? plainText(args.note, 280) : undefined,
       xHandle,
       status: "pending",

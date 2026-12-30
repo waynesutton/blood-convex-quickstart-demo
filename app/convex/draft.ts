@@ -89,6 +89,36 @@ function metaContent(html: string, names: string[]): string {
   return "";
 }
 
+async function fetchFallbackReadme(
+  repo: { owner: string; repo: string },
+  html: string,
+  errors: string[],
+): Promise<string> {
+  let paths = ["README.md", "readme.md"];
+  const match = html.match(/"path":"((?:\\.|[^"\\])*)","preferredFileType":"readme"/);
+  if (match) {
+    try {
+      paths = [JSON.parse('"' + match[1] + '"') as string];
+    } catch {
+      // Try the usual README names.
+    }
+  }
+  let lastError = "";
+  for (const path of paths) {
+    const segments = path.split("/");
+    if (segments.some((part) => !part || part === "." || part === "..")) continue;
+    try {
+      const encoded = [repo.owner, repo.repo, "HEAD", ...segments].map(encodeURIComponent).join("/");
+      const readme = await fetchPublic("https://raw.githubusercontent.com/" + encoded, { Accept: "text/plain" });
+      return readme.text.slice(0, 1800);
+    } catch (error) {
+      lastError = error instanceof Error ? error.message : String(error);
+    }
+  }
+  if (lastError) errors.push("README: " + lastError);
+  return "";
+}
+
 async function fetchMetadata(url: string): Promise<{ title: string; description: string; excerpt: string; errors: string[] }> {
   const errors: string[] = [];
   const repo = githubRepo(url);
@@ -122,7 +152,8 @@ async function fetchMetadata(url: string): Promise<{ title: string; description:
         const titleMatch = page.text.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
         const title = clip(decodeEntities(titleMatch?.[1] ?? ""), 200) || `${repo.owner}/${repo.repo}`;
         const description = metaContent(page.text, ["description", "og:description"]);
-        return { title, description, excerpt: "", errors };
+        const excerpt = await fetchFallbackReadme(repo, page.text, errors);
+        return { title, description, excerpt, errors };
       } catch (fallbackError) {
         errors.push(`GitHub page: ${fallbackError instanceof Error ? fallbackError.message : String(fallbackError)}`);
         return { title: "", description: "", excerpt: "", errors };
@@ -160,6 +191,7 @@ function parseDraft(raw: string): { name: string; author: string; description: s
 
 async function askGrok(input: {
   url: string;
+  repo?: string;
   note?: string;
   title: string;
   description: string;
@@ -193,6 +225,7 @@ async function askGrok(input: {
           role: "user",
           content: JSON.stringify({
             url: input.url,
+            ...(input.repo ? { githubRepo: input.repo } : {}),
             submitterNote: input.note ?? "",
             fetchedTitle: input.title,
             fetchedDescription: input.description,
@@ -227,12 +260,14 @@ export const draftSubmission = internalAction({
     const submission = await ctx.runQuery(internal.review.getSubmission, { submissionId: args.submissionId });
     if (!submission) return null;
     const errors: string[] = [];
-    const meta = await fetchMetadata(submission.normalizedUrl);
+    const useRepo = Boolean(submission.repo) && new URL(submission.normalizedUrl).hostname !== "github.com";
+    const meta = await fetchMetadata(useRepo && submission.repo ? submission.repo : submission.normalizedUrl);
     errors.push(...meta.errors);
     let draft: { name: string; author: string; description: string; categoryId: CategoryId } | null = null;
     try {
       draft = await askGrok({
         url: submission.url,
+        repo: submission.repo,
         note: submission.note,
         title: meta.title,
         description: meta.description,

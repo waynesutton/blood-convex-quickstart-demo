@@ -1,11 +1,13 @@
 import { useEffect, useState, type FormEvent, type MouseEvent } from "react";
 import { useMutation } from "convex/react";
 import { api } from "../convex/_generated/api";
+import { GITHUB_REPO_ERROR, normalizeGithubRepo } from "../convex/urls";
 
 export function SubmitPage({ onNavigate }: { onNavigate: (e: MouseEvent<HTMLAnchorElement>, to: string) => void }) {
   const issueFormToken = useMutation(api.submissions.issueFormToken);
   const [token, setToken] = useState("");
   const [url, setUrl] = useState("");
+  const [repo, setRepo] = useState("");
   const [note, setNote] = useState("");
   const [xHandle, setXHandle] = useState("");
   const [website, setWebsite] = useState("");
@@ -26,12 +28,17 @@ export function SubmitPage({ onNavigate }: { onNavigate: (e: MouseEvent<HTMLAnch
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
+    const normalizedRepo = repo === "" ? "" : normalizeGithubRepo(repo);
+    if (normalizedRepo === null) {
+      setError(GITHUB_REPO_ERROR);
+      return;
+    }
     setBusy(true);
     try {
       const response = await fetch("/api/submit", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ url, note, xHandle, website, token }),
+        body: JSON.stringify({ url, repo: normalizedRepo, note, xHandle, website, token }),
       });
       const body = (await response.json()) as { ok?: boolean; message?: string };
       if (body.ok) {
@@ -77,6 +84,18 @@ export function SubmitPage({ onNavigate }: { onNavigate: (e: MouseEvent<HTMLAnch
                   value={url}
                   onChange={(e) => setUrl(e.target.value)}
                   autoComplete="url"
+                />
+              </label>
+              <label className="submit-field">
+                <span>GitHub repo <span className="submit-optional">optional</span></span>
+                <input
+                  type="url"
+                  name="repo"
+                  maxLength={500}
+                  placeholder="https://github.com/owner/repo"
+                  value={repo}
+                  onChange={(e) => setRepo(e.target.value)}
+                  autoComplete="off"
                 />
               </label>
               <label className="submit-field">

@@ -49,6 +49,7 @@ export default defineSchema({
   submissions: defineTable({
     url: v.string(),
     normalizedUrl: v.string(),
+    repo: v.optional(v.string()),
     note: v.optional(v.string()),
     xHandle: v.optional(v.string()),
     status: v.union(v.literal("pending"), v.literal("approved"), v.literal("rejected")),
@@ -74,6 +75,7 @@ export default defineSchema({
   })
     .index("by_status", ["status", "createdAt"])
     .index("by_normalizedUrl", ["normalizedUrl"])
+    .index("by_repo", ["repo"])
     .index("by_createdAt", ["createdAt"]),
 
   formTokens: defineTable({
