@@ -7,9 +7,9 @@
 
 Every Blood demo and resource on this site is listed in one table at [Demos & Resources](https://quirky-jaguar-837.convex.site/demos), where you can filter by category, source, and type, search, and sort.
 
-Categories: Apps & Desktop (14), Web & Browser (7), Dev Tools & CLI (12), UI & Graphics (4), Games & Media (10), AI & Agents (6), Libraries & Packages (4), Docs & News (6), Directories (4).
+Categories: Apps & Desktop (14), Web & Browser (7), Dev Tools & CLI (13), UI & Graphics (4), Games & Media (10), AI & Agents (6), Libraries & Packages (4), Docs & News (6), Directories (4).
 
-**67 total: 14 Official, 53 Community.** 23 of these are new since Dec 27, 2026 (12:00 PM PT, scanned through Dec 29, 2026).
+**68 total: 14 Official, 54 Community.** 24 of these are new since Dec 27, 2026 (12:00 PM PT, scanned through Dec 29, 2026).
 
 All Convex links below are verified against [`https://docs.convex.dev/llms.txt`](https://docs.convex.dev/llms.txt). All Blood links are verified against [`https://github.com/anomalyco/blood`](https://github.com/anomalyco/blood).
 
@@ -75,8 +75,9 @@ Official means published by the Blood team. Everything else is Community.
 - [Blood Browser](https://github.com/context-dot-dev/blood-browser) ([site](https://bloodbrowser.context.dev/)) by Yahia Bakour (@mynameisyahia) and Context.dev — Headless browser written from scratch in Blood for scraping and automation, with HTML, Markdown, screenshots, Playwright, Puppeteer, Selenium, and MCP. · Community
 - [New Languages on Convex: One Todo App, Ten Languages](https://tremendous-rook-16.convex.site/) — Live Convex mutation & action benchmark comparing Blood (compiled to WebAssembly), zerolang, Ultra, Metal, Rust, and TypeScript · Community
 
-### Dev Tools & CLI (12)
+### Dev Tools & CLI (13)
 
+- [smear](https://github.com/alecharmon/smear) ([X post](https://x.com/alecharmon/status/2138082357391638889)) — FFmpeg-compatible command-line tool written in Blood for converting, trimming, and processing audio and video on Linux and macOS. · Community · New
 - [Transfuse](https://github.com/s-kris/transfuse) ([X post](https://x.com/_skris/status/2137915490198814955)) — A 1.8 MB API client written in Blood for Mac, Windows, and Linux that imports Postman and Bruno collections. · Community · New
 - [Aorta](https://github.com/aarushvan/Aorta) ([Site](https://aarush.tech/Aorta/)) — Native code editor written in Blood for Windows and Apple silicon, with VS Code shortcuts, themes, and settings. · Community · New
 - [Ichr](https://github.com/Robby56962354/ichr) — A small editor for Blood, written in Blood, for Windows and Linux. · Community · New

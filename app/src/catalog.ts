@@ -54,6 +54,16 @@ export const CATALOG: CatalogEntry[] = [
 
   // New since Dec 27, 2026 (12:00 PM PT)
   {
+    name: "smear",
+    kind: "Demo",
+    category: "Dev Tools & CLI",
+    repo: gh("alecharmon/smear"),
+    demo: link("https://x.com/alecharmon/status/2138082357391638889", "X post"),
+    description: "FFmpeg-compatible command-line tool written in Blood for converting, trimming, and processing audio and video on Linux and macOS.",
+    source: "Community",
+    isNew: true,
+  },
+  {
     name: "Switchblade",
     kind: "Demo",
     category: "Apps & Desktop",
