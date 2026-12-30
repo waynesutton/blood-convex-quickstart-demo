@@ -1,30 +1,18 @@
-// Renders the bloodbath Open Graph image and icons with Playwright.
+// Renders the static bloodbath Open Graph image and icons with Playwright.
+// The image does not include catalog counts, so it does not change when entries change.
 // Usage (from app/): node scripts/render-og.mjs
 import { chromium } from "playwright-core";
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const here = (p) => fileURLToPath(new URL(p, import.meta.url));
-const catalog = readFileSync(here("../src/catalog.ts"), "utf8");
-const entries = catalog.split(/\n  \{\n/).slice(1);
-const total = (catalog.match(/^    name: /gm) ?? []).length;
-const official = (catalog.match(/^    source: "Official"/gm) ?? []).length;
-const fresh = (catalog.match(/^    isNew: true/gm) ?? []).length;
-void entries;
-
 const browser = await chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--no-sandbox"] });
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
 await page.goto("file://" + here("./og-source.html"));
-await page.evaluate(([t, o, f]) => {
-  document.getElementById("total").textContent = String(t);
-  document.getElementById("official").textContent = String(o);
-  document.getElementById("community").textContent = String(t - o);
-  document.getElementById("fresh").textContent = String(f);
-}, [total, official, fresh]);
 await page.evaluate(() => document.fonts.ready);
 await page.waitForTimeout(300);
 const boxes = await page.evaluate(() =>
-  [...document.querySelectorAll(".wordmark, .tagline, .counts, .foot")].map((el) => {
+  [...document.querySelectorAll(".wordmark, .tagline, .foot")].map((el) => {
     const b = el.getBoundingClientRect();
     return [el.className, Math.round(b.left), Math.round(b.top), Math.round(b.right), Math.round(b.bottom)].join(" ");
   }),
@@ -50,4 +38,3 @@ header.writeUInt8(32, 6); header.writeUInt8(32, 7); header.writeUInt8(0, 8); hea
 header.writeUInt16LE(1, 10); header.writeUInt16LE(32, 12);
 header.writeUInt32LE(png.length, 14); header.writeUInt32LE(22, 18);
 writeFileSync(here("../public/favicon.ico"), Buffer.concat([header, png]));
-console.log("counts", { total, official, community: total - official, fresh });

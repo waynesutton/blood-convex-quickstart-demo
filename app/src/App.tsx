@@ -6,11 +6,12 @@ import { GothicAsciiCanvas } from "./GothicAsciiCanvas";
 import { FooterAsciiCanvas } from "./FooterAsciiCanvas";
 import { AGENT_PROMPT } from "./agentPrompt";
 import { CATALOG } from "./catalog";
+import { AgentsPage } from "./AgentsPage";
 import quickstartMd from "../../QUICKSTART.md?raw";
 import docsMd from "../../DOCS.md?raw";
 import resourcesMd from "../../RESOURCES.md?raw";
 
-type PageId = "home" | "convex";
+type PageId = "home" | "convex" | "agents";
 type ThemeId = "blood" | "light";
 type ConvexSectionId = "live" | "quickstart" | "docs" | "resources";
 
@@ -28,6 +29,12 @@ const PAGE_META: Record<PageId, { title: string; description: string; path: stri
     description:
       "Unofficial alpha Convex Quickstart: call Convex from Blood over the HTTP API or subscribe over WebSocket through the convex-rs C FFI, with a live tasks demo and benchmarks.",
     path: "/convex",
+  },
+  agents: {
+    title: "For agents | bloodbath",
+    description:
+      "How AI agents can read bloodbath: llms.txt and llms-full.txt generated from the catalog, and a read-only, rate-limited MCP server at https://bloodbath.sh/mcp with search, entry, category, and Convex Quickstart tools.",
+    path: "/agents",
   },
 };
 
@@ -56,6 +63,7 @@ function currentHash(): string {
 function readPage(): PageId {
   const path = currentPath();
   const hash = currentHash();
+  if (path === "/agents") return "agents";
   if (path === "/convex" || path in LEGACY_CONVEX_PATHS) return "convex";
   if (path === "/" && ["convex", "quickstart", "docs", "resources", "live"].includes(hash)) return "convex";
   return "home";
@@ -223,6 +231,14 @@ export function App() {
             >
               Convex Quickstart
             </a>
+            <a
+              href="/agents"
+              className={page === "agents" ? "nav-tab active" : "nav-tab"}
+              aria-current={page === "agents" ? "page" : undefined}
+              onClick={(e) => navigate(e, "/agents")}
+            >
+              For agents
+            </a>
           </nav>
           <div className="header-actions">
             <a
@@ -297,6 +313,8 @@ export function App() {
               <DemosResourcesPage home />
             </>
           )}
+
+          {page === "agents" && <AgentsPage onNavigate={navigate} />}
 
           {page === "convex" && (
             <div className="convex-page">
@@ -373,17 +391,29 @@ export function App() {
         <FooterAsciiCanvas theme={theme} />
         <div className="site-footer-inner">
           <div className="footer-about">
-            <span>
-              Made with{" "}
+            <span className="footer-credit">
+              Made by{" "}
+              <a href="https://waynesutton.ai" target="_blank" rel="noopener noreferrer">
+                waynesutton.ai
+              </a>{" "}
+              with{" "}
               <a href="https://x.com/bot" target="_blank" rel="noopener noreferrer">
                 Grok Bot
               </a>
             </span>
             <span className="footer-note">Unofficial, not affiliated with Anomaly or the Blood team.</span>
+            <span className="footer-mcp">
+              <span>
+                MCP: <code>https://bloodbath.sh/mcp</code>
+              </span>
+              <a href="/agents" onClick={(e) => navigate(e, "/agents")}>MCP setup</a>
+            </span>
           </div>
           <div className="footer-links">
             <a href="/" onClick={(e) => navigate(e, "/")}>Demos</a>
             <a href="/convex" onClick={(e) => navigate(e, "/convex")}>Convex Quickstart</a>
+            <a href="/agents" onClick={(e) => navigate(e, "/agents")}>For agents</a>
+            <a href="/llms.txt">llms.txt</a>
             <a href="https://www.convex.dev" target="_blank" rel="noopener noreferrer">
               Convex
             </a>

@@ -5,12 +5,14 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "node scripts/generate-llms.mjs && vite build",
     "convex:dev": "npx convex dev",
     "deploy": "npx convex deploy -y && npx @convex-dev/static-hosting deploy --skip-convex",
     "local-api": "node scripts/local-convex-http.mjs"
   },
   "dependencies": {
+    "@convex-dev/mcp": "^0.1.0",
+    "@convex-dev/rate-limiter": "^0.5.0",
     "@convex-dev/static-hosting": "^0.2.2",
     "convex": "^1.52.0",
     "marked": "^18.4.0",

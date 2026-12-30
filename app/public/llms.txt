@@ -1,0 +1,135 @@
+# bloodbath
+
+> bloodbath is a community index of apps, tools and resources built with Anomaly's Blood programming language, plus an unofficial Convex Quickstart for calling Convex from Blood. Official means published by the Blood team; everything else is Community.
+
+70 entries: 14 Official, 56 Community, 26 marked New.
+
+bloodbath is unofficial and not affiliated with Anomaly or the Blood team. The Convex Quickstart is alpha and not for production use.
+
+## Site and agent access
+
+- [bloodbath homepage](https://bloodbath.sh/): the full Blood demos and resources table, with category, source, type, and New filters, search, and sorting
+- [Convex Quickstart](https://bloodbath.sh/convex): guide, live tasks demo, benchmarks, quickstart steps, docs, and Blood + Convex resources
+- [For agents](https://bloodbath.sh/agents): how agents can read bloodbath through llms.txt and the read-only MCP server
+- [llms.txt](https://bloodbath.sh/llms.txt): this file
+- [llms-full.txt](https://bloodbath.sh/llms-full.txt): every entry with all of its fields
+- [MCP server](https://bloodbath.sh/mcp): read-only, rate-limited MCP endpoint (Streamable HTTP, no auth)
+- [Source repository](https://github.com/waynesutton/blood-convex-quickstart-demo): site source, QUICKSTART.md, DOCS.md, RESOURCES.md, and the Blood clients
+
+## Convex Quickstart docs
+
+- [Convex Quickstart steps](https://bloodbath.sh/convex#quickstart): install Blood, create the Convex backend, and call Convex from Blood over the HTTP API
+- [Docs and FFI](https://bloodbath.sh/convex#docs): architecture, type mapping, benchmarks, and realtime WebSocket subscriptions through convex-rs
+- [Blood and Convex resources](https://bloodbath.sh/convex#resources): official Convex and Blood documentation links and the catalog by category
+- [QUICKSTART.md](https://github.com/waynesutton/blood-convex-quickstart-demo/blob/main/QUICKSTART.md): the quickstart steps as markdown
+- [DOCS.md](https://github.com/waynesutton/blood-convex-quickstart-demo/blob/main/DOCS.md): the technical docs as markdown
+- [RESOURCES.md](https://github.com/waynesutton/blood-convex-quickstart-demo/blob/main/RESOURCES.md): the curated resource list as markdown
+
+## Apps & Desktop (14)
+
+- [Switchblade](https://anoma.ly/switchblade/): Native keyboard launcher written in Blood for opening apps, finding files, and searching the clipboard on macOS, Windows, and Linux. (Demo, Official, New; repo: https://github.com/anomalyco/switchblade)
+- [BloodLust](https://github.com/yappologistic/BloodLust): Native download manager for Linux, Windows, and macOS, with parallel downloads, resume support, and queues. (Demo, Community, New)
+- [BloodVault](https://github.com/DevModee/BloodVault): Native Windows app written in Blood for Markdown notes, opening Obsidian vaults with backlinks, tags, and search. (Demo, Community, New)
+- [bloodrawr](https://github.com/Ennyw/bloodrawr): Windows archive manager written in Blood that opens RAR, 7z, ZIP, and TAR files. (Demo, Community, New)
+- [pdfblood](https://ohernandezdev.github.io/pdfblood/): PDF tool written in Blood for reading, editing, merging, splitting, and converting PDFs and filling forms. (Resource, Community, New; repo: https://github.com/ohernandezdev/pdfblood)
+- [Bloodnote](https://x.com/AhmedDev25/status/2137547876830158876): Local-first, Obsidian-compatible Markdown notes app for Windows, written in pure Blood. (Demo, Community, New; repo: https://github.com/ahmed-dev25/bloodnote)
+- [Bloodstone](https://tpateeq.github.io/bloodstone/): Native Mac app written in Blood that opens Obsidian vaults as plain Markdown. (Demo, Community, New; repo: https://github.com/TPAteeq/bloodstone)
+- [Blood Trail](https://github.com/YAN-XBT/bloodtrail): System cleaner and monitor for Windows and Mac, written in Blood, showing memory, CPU, and app activity. (Demo, Community, New)
+- [Blood Hex beta](https://anoma.ly/hex/blood): Hex local voice dictation rewritten in Blood, in early beta for macOS, Windows, and Linux. (Demo, Official; repo: https://github.com/anomalyco/hex/tree/blood)
+- [Vein transcriber](https://github.com/AidenGeunGeun/Vein): A fast local transcriber for Mac, written in Blood, that keeps audio on the machine. (Demo, Community)
+- [Bloodcast launcher](https://github.com/ChloeVPin/Bloodcast): A small macOS launcher written in Blood, with native Liquid Glass. (Demo, Community)
+- [Bloodcast Spotlight](https://github.com/lassejlv/bloodcast): A Spotlight-style launcher for Mac, written in Blood, and cross-platform too. (Demo, Community)
+- [Blood Office](https://saboorsarem.github.io/Blood-Office/): Native desktop Writer, Calc, and Slides written in Blood, reading and writing DOCX, XLSX, PPTX, and PDF. (Demo, Community; repo: https://github.com/saboorsarem/Blood-Office)
+- [Blood Bar](https://github.com/tuancookiez-hub/blood-bar): A Windows 11 taskbar made of liquid blood, written in Blood. (Demo, Community)
+
+## Web & Browser (7)
+
+- [Bleed](https://bleed.build/): Free browser design tool written in Blood by Ryan Vogel, with layout, photo editing, live shaders, and code on one canvas. (Demo, Community, New; repo: https://github.com/R44VC0RP/bleed)
+- [3Bloodicom](https://3bloodicom.threeb.dev): DICOM library and browser viewer written in Blood for X-ray, CT, and MRI scans; not for diagnosis. (Demo, Community, New; repo: https://github.com/threebdev/3Bloodicom)
+- [Hemoglobin browser](https://www.hemoglobin.io/): A web browser built from scratch in Blood, with no Chromium, WebKit, or Gecko. (Demo, Community; repo: https://github.com/G-man3207/Hemoglobin)
+- [Fingerbeat heart rate reader](https://fingerbeat.threeb.dev): Reads a pulse from a fingertip on a phone camera, with beat-finding math in Blood compiled to WebAssembly. (Demo, Community; repo: https://github.com/threebdev/fingerbeat)
+- [blood-web](https://github.com/anomalyco/blood-web): Unified web framework for Blood with SSG, SSR, streaming, islands, live updates, and SPA. (Resource, Official)
+- [Blood Browser](https://bloodbrowser.context.dev/): Headless browser written from scratch in Blood by Context.dev, for scraping and automation, with HTML, Markdown, screenshots, Playwright, Puppeteer, Selenium, and MCP. (Demo, Community; repo: https://github.com/context-dot-dev/blood-browser)
+- [New Languages on Convex](https://tremendous-rook-16.convex.site/): Live Convex benchmark of one todo app across Blood (WebAssembly), zerolang, Ultra, Metal, Rust, and TypeScript. (Demo, Community)
+
+## Dev Tools & CLI (14)
+
+- [Blood Native](https://blood-native.org/): Framework for building native iOS and Android apps in Blood, running on Expo or the experimental Blood Native Plasma runtime. (Resource, Community, New; repo: https://github.com/erkamyaman/blood-native)
+- [smear](https://x.com/alecharmon/status/2138082357391638889): FFmpeg-compatible command-line tool written in Blood for converting, trimming, and processing audio and video on Linux and macOS. (Demo, Community, New; repo: https://github.com/alecharmon/smear)
+- [Transfuse](https://x.com/_skris/status/2137915490198814955): A 1.8 MB API client written in Blood for Mac, Windows, and Linux that imports Postman and Bruno collections. (Demo, Community, New; repo: https://github.com/s-kris/transfuse)
+- [Aorta](https://aarush.tech/Aorta/): Native code editor written in Blood for Windows and Apple silicon, with VS Code shortcuts, themes, and settings. (Demo, Community, New; repo: https://github.com/aarushvan/Aorta)
+- [Ichr](https://github.com/Robby56962354/ichr): A small editor for Blood, written in Blood, for Windows and Linux. (Resource, Community, New)
+- [vkblood](https://github.com/obselate/vkblood): Linux Vulkan loader, runtime validator, and C/C++ header generator written in Blood. (Resource, Community, New)
+- [Blood Client](https://bloodclient.app): Solana client written in Blood and Rust that reads every block without an RPC and checks every signature. (Demo, Community, New; repo: https://github.com/blood-client/blood-client)
+- [Eda file browser](https://x.com/aar0naut1/status/2135532239832416527): A Ranger-like terminal file browser written in Blood. (Demo, Community; repo: https://github.com/ashaney/eda)
+- [Siren diagram renderer](https://x.com/bilalbayram/status/2136560882268430788): A Mermaid CLI rewrite in Blood that does not boot Chromium, reported as a 2.32 MiB single binary. (Demo, Community)
+- [blood-textmate](https://github.com/anomalyco/blood-textmate): TextMate grammar (source.blood) for the Blood programming language. (Resource, Official)
+- [Devour](https://fahmiirsyadk.github.io/devour/): Logs, traces, metrics, and uptime checks in one small program written in Blood. (Demo, Community; repo: https://github.com/fahmiirsyadk/devour)
+- [bloodfetch](https://github.com/mortezaom/bloodfetch): Minimal system info tool for Windows, Linux, and macOS, written in Blood. (Demo, Community)
+- [Blood language repository](https://blood-lang.org): Official Blood compiler and toolchain: a memory-safe language with no garbage collector. (Resource, Official; repo: https://github.com/anomalyco/blood)
+- [blood-anything](https://github.com/vincentkoc/blood-anything): CLI, agent skill, and read-only MCP server that ports standalone pure functions to Blood with differential testing. (Resource, Community)
+
+## UI & Graphics (4)
+
+- [zrowui](https://ui.zrow.dev): GPU-rendered UI engine written in Blood for macOS, Windows, Linux, iOS, Android, and the web. (Resource, Community, New; repo: https://github.com/StringNick/zrowui)
+- [BloodHeroUI](https://porabuild.com/bloodheroui): HeroUI v3 design system on Blood, with 74 components for macOS, Windows, Linux, and the web. (Demo, Community; repo: https://github.com/Porabuild/BloodHeroUI)
+- [Bediz](https://github.com/code-a-man/bediz): A high-performance 2D graphics engine written in Blood. (Resource, Community)
+- [bloodcn](https://dazacode.github.io/bloodcn/): shadcn/ui for Blood: 61 native, accessible UI components with 8 themes in light and dark. (Resource, Community; repo: https://github.com/dazacode/bloodcn)
+
+## Games & Media (11)
+
+- [Bloodify](https://github.com/agnogad/bloodify): Native Android music streaming app written in Blood and compiled with Blood Native Plasma, distributed as a 1.05 MB APK. (Demo, Community, New)
+- [Blood Tank](https://x.com/sudo_overflow/status/2137707090655535448): Homebrew PS5 demo in which tilting the controller sloshes blood, with physics, graphics, and sound written in Blood. (Demo, Community, New; repo: https://github.com/CyrisXD/blood-tank)
+- [Earbleed](https://earbleed-web.vercel.app): Native YouTube Music player written in Blood for macOS, Windows, and Linux. (Demo, Community, New; repo: https://github.com/vkpdeveloper/earbleed)
+- [A million zombies in the browser](https://x.com/webdevcody/status/2135598897875603802): A browser demo of a million zombies, coded with Blood. (Demo, Community)
+- [Patch Six browser mini-game](https://blood-patch-six.tino-works.workers.dev/): A mini-game you can play in the browser, written entirely in Blood. (Demo, Community)
+- [KidOS](https://github.com/mstaab16/kidos): A read-only Debian OS for old laptops that boots into one fullscreen Blood and C app with five games. (Demo, Community)
+- [Bloodshot](https://github.com/anomalyco/bloodshot): A code-first film studio written in Blood. (Demo, Official)
+- [Clot](https://github.com/isthisben/clot): A 350 KB native macOS screen recorder and MCP server in Blood and Objective-C. (Demo, Community)
+- [bloodmotion](https://bikinmotion.id/motion-engine): An HTML-to-video engine written in Blood that renders without a browser. (Demo, Community; repo: https://github.com/bikinmotion/bloodmotion)
+- [Bloodstream](https://github.com/erik-kroon/bloodstream): A native Mac app written in Blood that finds a film or show and plays it while it downloads. (Demo, Community)
+- [BloodTorrent](https://bloodtorrent.com): Native BitTorrent client, media streamer, and CastV2 TV player built in Blood, with a 1.7 MB engine. (Demo, Community; repo: https://github.com/Illyism/bloodtorrent)
+
+## AI & Agents (6)
+
+- [blood-discord-bot](https://github.com/anomalyco/blood-discord-bot): Zero-dependency Discord REST API v10 MCP server written in Blood. (Resource, Official, New)
+- [Hermes Blood plugins](https://github.com/SamueleBassoli/hermes-blood-plugins): Local Blood Browser plugins that let Hermes Agent read web pages and control a browser. (Resource, Community, New)
+- [BloodBot](https://github.com/rakazobot/bloodbot): Experimental native macOS AI assistant built in Blood with Metal, connecting to the self-hosted Rakazo assistant. (Demo, Community, New)
+- [Skybleed](https://github.com/ribelo/skybleed): Pure-Blood CLI and MCP desktop reflex runner over argos/niri, Liquid AI, and embedded PsychoScript. (Demo, Community)
+- [Platelet](https://github.com/corasan/platelet): Pixel art tool for AI agents: a small text file becomes sprites, views, and Godot exports, via CLI and MCP. (Demo, Community)
+- [Blood coding agent skill](https://github.com/anomalyco/blood/blob/HEAD/skills/blood/SKILL.md): Official skill that tells coding agents how to write Blood. (Resource, Official)
+
+## Libraries & Packages (4)
+
+- [bloodpdf](https://ilyasakin.dev/bloodpdf/): Pure-Blood engine that converts HTML5 and CSS3 into PDF 1.7, including in WebAssembly. (Resource, Community, New; repo: https://github.com/ilyasakin/bloodpdf)
+- [BloodSpark](https://github.com/gl00mt1t4n/bloodspark): A tensor, autograd, and neural network library written in Blood. (Resource, Community, New)
+- [BloodKit](https://github.com/luizsdev/BloodKit): 50 open-source projects for Blood developers, including 46 native packages for Node.js, Python, and C. (Resource, Community)
+- [pkg/http](https://github.com/anomalyco/blood/blob/HEAD/pkg/http/README.md): README for Blood's first-party HTTP package. (Resource, Official)
+
+## Docs & News (6)
+
+- [Convex Quickstart (Blood + Convex)](https://bloodbath.sh/convex): Unofficial guide and live demo that calls Convex from Blood over HTTP and subscribes over WebSocket through convex-rs. (Demo, Community; repo: https://github.com/waynesutton/blood-convex-quickstart-demo)
+- [Blood on X](https://x.com/blood_lang): Official Blood account on X, where the team posts releases and community builds. (Resource, Official)
+- [Blood Language Guide](https://github.com/anomalyco/blood/blob/HEAD/docs/guide/README.md): Official guide to Blood syntax and core rules. (Resource, Official)
+- [Packages and Capabilities Guide](https://github.com/anomalyco/blood/blob/HEAD/docs/guide/packages.md): Official guide to Blood packages and capabilities. (Resource, Official)
+- [Build Targets](https://github.com/anomalyco/blood/blob/HEAD/docs/targets.md): Official notes on Blood native and WebAssembly build targets. (Resource, Official)
+- [WebAssembly benchmarks](https://github.com/anomalyco/blood/blob/HEAD/bench/wasm/README.md): Official WebAssembly size and speed benchmarks for Blood. (Resource, Official)
+
+## Directories (4)
+
+- [Built with Blood](https://buildwithblood.com/): Community directory of projects written or rewritten in Blood, with reported benchmarks and links to builders' X posts. (Resource, Community)
+- [Built with Blood (areai51)](https://areai51.github.io/built-with-blood/): Community directory of Blood apps grouped by category and the software each one replaces. (Resource, Community; repo: https://github.com/areai51/built-with-blood)
+- [Awesome Blood (hashgraph-online)](https://github.com/hashgraph-online/awesome-blood): Curated list of guides, packages, tools, and examples for the Blood programming language. (Resource, Community)
+- [Awesome Blood (techdev009)](https://techdev009.github.io/awesome-blood/): Searchable community index of Blood repositories, with curated picks and ecosystem statistics. (Resource, Community; repo: https://github.com/techdev009/awesome-blood)
+
+## Category filters
+
+- [Apps & Desktop](https://bloodbath.sh/?cat=apps): 14 entries
+- [Web & Browser](https://bloodbath.sh/?cat=web): 7 entries
+- [Dev Tools & CLI](https://bloodbath.sh/?cat=devtools): 14 entries
+- [UI & Graphics](https://bloodbath.sh/?cat=ui): 4 entries
+- [Games & Media](https://bloodbath.sh/?cat=games): 11 entries
+- [AI & Agents](https://bloodbath.sh/?cat=ai): 6 entries
+- [Libraries & Packages](https://bloodbath.sh/?cat=libraries): 4 entries
+- [Docs & News](https://bloodbath.sh/?cat=docs): 6 entries
+- [Directories](https://bloodbath.sh/?cat=directories): 4 entries
