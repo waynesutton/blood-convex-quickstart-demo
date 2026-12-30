@@ -5,7 +5,7 @@ ALPHA — NOT FOR PRODUCTION USE — UNOFFICIAL. Blood is pre-alpha with unaudit
 References (read these before writing Blood or Convex code):
 - Working reference repo: https://github.com/waynesutton/blood-convex-quickstart-demo
   Use QUICKSTART.md, DOCS.md, app/blood-client, app/convex-ffi, and app/blood-realtime.
-- Live Convex Quickstart docs and demo: https://quirky-jaguar-837.convex.site/convex (bloodbath home: https://quirky-jaguar-837.convex.site/)
+- Live Convex Quickstart docs and demo: https://bloodbath.sh/convex (bloodbath home: https://bloodbath.sh/)
 - Blood language: https://github.com/anomalyco/blood
 - Current Convex docs index: https://docs.convex.dev/llms.txt
 - Optional, only when migrating existing standalone pure TS/JS/Python/Rust/Go/C/Ruby/Bash helpers into \`.blood\`: https://github.com/vincentkoc/blood-anything (\`@vincentkoc/blood-anything\`) with native differential testing. It targets Blood \`0.0.19\`, runs code unsandboxed (trusted repos only), and does not port async I/O, \`ctx.db\` Convex functions, or HTTP/WebSocket FFI clients.

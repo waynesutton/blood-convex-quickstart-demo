@@ -5,11 +5,11 @@
 > This is an **unofficial, experimental community guide and demo**. It is **not** an official Convex or Blood integration.
 > Blood (`anomalyco/blood`) is early pre-alpha with no backward compatibility before 1.0, and Blood's cryptography and TLS implementation (`pkg/tls`, `pkg/http`) are unaudited. **Do not use this in production.**
 
-Every Blood demo and resource on bloodbath is listed in one table on the [bloodbath homepage](https://quirky-jaguar-837.convex.site/), where you can filter by category, source, and type, search, and sort. This page is part of the [Convex Quickstart](https://quirky-jaguar-837.convex.site/convex).
+Every Blood demo and resource on bloodbath is listed in one table on the [bloodbath homepage](https://bloodbath.sh/), where you can filter by category, source, and type, search, and sort. This page is part of the [Convex Quickstart](https://bloodbath.sh/convex).
 
-Categories: Apps & Desktop (14), Web & Browser (7), Dev Tools & CLI (13), UI & Graphics (4), Games & Media (10), AI & Agents (6), Libraries & Packages (4), Docs & News (6), Directories (4).
+Categories: Apps & Desktop (14), Web & Browser (7), Dev Tools & CLI (14), UI & Graphics (4), Games & Media (11), AI & Agents (6), Libraries & Packages (4), Docs & News (6), Directories (4).
 
-**68 total: 14 Official, 54 Community.** 24 of these are new since Dec 27, 2026 (12:00 PM PT, scanned through Dec 29, 2026).
+**70 total: 14 Official, 56 Community.** 26 of these are marked New as of Dec 30, 2026.
 
 All Convex links below are verified against [`https://docs.convex.dev/llms.txt`](https://docs.convex.dev/llms.txt). All Blood links are verified against [`https://github.com/anomalyco/blood`](https://github.com/anomalyco/blood).
 
@@ -75,8 +75,9 @@ Official means published by the Blood team. Everything else is Community.
 - [Blood Browser](https://github.com/context-dot-dev/blood-browser) ([site](https://bloodbrowser.context.dev/)) by Yahia Bakour (@mynameisyahia) and Context.dev — Headless browser written from scratch in Blood for scraping and automation, with HTML, Markdown, screenshots, Playwright, Puppeteer, Selenium, and MCP. · Community
 - [New Languages on Convex: One Todo App, Ten Languages](https://tremendous-rook-16.convex.site/) — Live Convex mutation & action benchmark comparing Blood (compiled to WebAssembly), zerolang, Ultra, Metal, Rust, and TypeScript · Community
 
-### Dev Tools & CLI (13)
+### Dev Tools & CLI (14)
 
+- [Blood Native](https://github.com/erkamyaman/blood-native) ([Site](https://blood-native.org/)) — Framework for building native iOS and Android apps in Blood, running on Expo or the experimental Blood Native Plasma runtime. · Community · New
 - [smear](https://github.com/alecharmon/smear) ([X post](https://x.com/alecharmon/status/2138082357391638889)) — FFmpeg-compatible command-line tool written in Blood for converting, trimming, and processing audio and video on Linux and macOS. · Community · New
 - [Transfuse](https://github.com/s-kris/transfuse) ([X post](https://x.com/_skris/status/2137915490198814955)) — A 1.8 MB API client written in Blood for Mac, Windows, and Linux that imports Postman and Bruno collections. · Community · New
 - [Aorta](https://github.com/aarushvan/Aorta) ([Site](https://aarush.tech/Aorta/)) — Native code editor written in Blood for Windows and Apple silicon, with VS Code shortcuts, themes, and settings. · Community · New
@@ -98,8 +99,9 @@ Official means published by the Blood team. Everything else is Community.
 - [Bediz](https://github.com/code-a-man/bediz) — A high-performance 2D graphics engine written in Blood. · Community
 - [bloodcn](https://github.com/dazacode/bloodcn) ([components](https://dazacode.github.io/bloodcn/)) — shadcn/ui for Blood: 61 native, accessible UI components. · Community
 
-### Games & Media (10)
+### Games & Media (11)
 
+- [Bloodify](https://github.com/agnogad/bloodify) — Native Android music streaming app written in Blood and compiled with Blood Native Plasma, distributed as a 1.05 MB APK. · Community · New
 - [Blood Tank](https://github.com/CyrisXD/blood-tank) ([X post](https://x.com/sudo_overflow/status/2137707090655535448)) — Homebrew PS5 demo in which tilting the controller sloshes blood, with physics, graphics, and sound written in Blood. · Community · New
 - [Earbleed](https://github.com/vkpdeveloper/earbleed) ([Web](https://earbleed-web.vercel.app)) — Native YouTube Music player written in Blood for macOS, Windows, and Linux. · Community · New
 - [A million zombies in the browser](https://x.com/webdevcody/status/2135598897875603802) — A browser demo of a million zombies, coded with Blood. · Community
@@ -129,7 +131,7 @@ Official means published by the Blood team. Everything else is Community.
 
 ### Docs & News (6)
 
-- [Convex Quickstart (Blood + Convex)](https://github.com/waynesutton/blood-convex-quickstart-demo) ([Live demo](https://quirky-jaguar-837.convex.site/convex)) — Unofficial guide and live demo that calls Convex from Blood over HTTP and subscribes over WebSocket through convex-rs. · Community
+- [Convex Quickstart (Blood + Convex)](https://github.com/waynesutton/blood-convex-quickstart-demo) ([Live demo](https://bloodbath.sh/convex)) — Unofficial guide and live demo that calls Convex from Blood over HTTP and subscribes over WebSocket through convex-rs. · Community
 - [Blood on X (`@blood_lang`)](https://x.com/blood_lang) · Official
 - [Blood Language Guide](https://github.com/anomalyco/blood/blob/HEAD/docs/guide/README.md) · Official
 - [Packages & Capabilities Guide](https://github.com/anomalyco/blood/blob/HEAD/docs/guide/packages.md) · Official

@@ -47,12 +47,33 @@ export const CATALOG: CatalogEntry[] = [
     kind: "Demo",
     category: "Docs & News",
     repo: gh("waynesutton/blood-convex-quickstart-demo"),
-    demo: link("https://quirky-jaguar-837.convex.site/convex", "Live demo"),
+    demo: link("https://bloodbath.sh/convex", "Live demo"),
     description: "Unofficial guide and live demo that calls Convex from Blood over HTTP and subscribes over WebSocket through convex-rs.",
     source: "Community",
   },
 
   // New since Dec 27, 2026 (12:00 PM PT)
+  {
+    name: "Bloodify",
+    kind: "Demo",
+    category: "Games & Media",
+    repo: gh("agnogad/bloodify"),
+    description: "Native Android music streaming app written in Blood and compiled with Blood Native Plasma, distributed as a 1.05 MB APK.",
+    source: "Community",
+    isNew: true,
+  },
+
+  {
+    name: "Blood Native",
+    kind: "Resource",
+    category: "Dev Tools & CLI",
+    repo: gh("erkamyaman/blood-native"),
+    demo: link("https://blood-native.org/", "Site"),
+    description: "Framework for building native iOS and Android apps in Blood, running on Expo or the experimental Blood Native Plasma runtime.",
+    source: "Community",
+    isNew: true,
+  },
+
   {
     name: "smear",
     kind: "Demo",
