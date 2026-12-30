@@ -1,9 +1,5 @@
 import { v } from "convex/values";
-import {
-  CATALOG,
-  CATALOG_CATEGORIES,
-  type CatalogEntry,
-} from "../src/catalog";
+import { CATALOG_CATEGORIES } from "../src/catalog";
 import {
   AGENT_PROMPT_TEXT,
   DOCS_MD,
@@ -12,6 +8,8 @@ import {
 } from "./quickstartContent";
 
 export const SITE = "https://bloodbath.sh";
+
+export { CATALOG_CATEGORIES };
 
 export const linkValidator = v.object({ href: v.string(), label: v.string() });
 
@@ -25,6 +23,7 @@ export const entryValidator = v.object({
   description: v.string(),
   source: v.union(v.literal("Official"), v.literal("Community")),
   isNew: v.boolean(),
+  submittedBy: v.union(v.string(), v.null()),
 });
 
 export type PublicEntry = {
@@ -37,23 +36,43 @@ export type PublicEntry = {
   description: string;
   source: "Official" | "Community";
   isNew: boolean;
+  submittedBy: string | null;
 };
 
-const categoryIdFor = (entry: CatalogEntry) =>
-  CATALOG_CATEGORIES.find((c) => c.label === entry.category)?.id ?? "";
+export type StoredEntry = {
+  slug: string;
+  order: number;
+  name: string;
+  kind: "Demo" | "Resource";
+  category: string;
+  categoryId: string;
+  repo?: { href: string; label: string };
+  demo?: { href: string; label: string };
+  description: string;
+  source: "Official" | "Community";
+  isNew: boolean;
+  addedAt: number;
+  submittedBy?: string;
+  normalizedUrls: string[];
+};
 
-export function toPublicEntry(entry: CatalogEntry): PublicEntry {
+export function toPublicEntry(entry: StoredEntry): PublicEntry {
   return {
     name: entry.name,
     kind: entry.kind,
     category: entry.category,
-    categoryId: categoryIdFor(entry),
+    categoryId: entry.categoryId,
     repo: entry.repo ?? null,
     demo: entry.demo ?? null,
     description: entry.description,
     source: entry.source,
     isNew: Boolean(entry.isNew),
+    submittedBy: entry.submittedBy ?? null,
   };
+}
+
+export function sortByOrder<T extends { order: number }>(entries: T[]): T[] {
+  return [...entries].sort((a, b) => a.order - b.order);
 }
 
 export const DEFAULT_LIMIT = 20;
@@ -68,7 +87,8 @@ export interface SearchFilters {
   limit?: number;
 }
 
-export function searchCatalog(filters: SearchFilters) {
+export function searchCatalog(catalog: StoredEntry[], filters: SearchFilters) {
+  const ordered = sortByOrder(catalog);
   const category = filters.category?.trim().toLowerCase();
   const categoryMatch = category
     ? CATALOG_CATEGORIES.find(
@@ -81,8 +101,8 @@ export function searchCatalog(filters: SearchFilters) {
     );
   }
   const terms = (filters.query ?? "").toLowerCase().trim().split(/\s+/).filter(Boolean);
-  const matched = CATALOG.filter((entry) => {
-    if (categoryMatch && entry.category !== categoryMatch.label) return false;
+  const matched = ordered.filter((entry) => {
+    if (categoryMatch && entry.categoryId !== categoryMatch.id) return false;
     if (filters.source && entry.source !== filters.source) return false;
     if (filters.kind && entry.kind !== filters.kind) return false;
     if (filters.isNew !== undefined && Boolean(entry.isNew) !== filters.isNew) return false;
@@ -93,6 +113,7 @@ export function searchCatalog(filters: SearchFilters) {
       entry.category,
       entry.repo?.label ?? "",
       entry.demo?.label ?? "",
+      entry.submittedBy ?? "",
     ]
       .join(" ")
       .toLowerCase();
@@ -100,7 +121,7 @@ export function searchCatalog(filters: SearchFilters) {
   });
   const limit = Math.min(Math.max(Math.floor(filters.limit ?? DEFAULT_LIMIT), 1), MAX_LIMIT);
   return {
-    total: CATALOG.length,
+    total: ordered.length,
     matched: matched.length,
     returned: Math.min(limit, matched.length),
     limit,
@@ -110,13 +131,13 @@ export function searchCatalog(filters: SearchFilters) {
 
 const normalize = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "");
 
-export function findEntry(name: string) {
+export function findEntry(catalog: StoredEntry[], name: string) {
   const wanted = name.trim().toLowerCase();
-  const exact = CATALOG.find((e) => e.name.toLowerCase() === wanted);
+  const exact = catalog.find((e) => e.name.toLowerCase() === wanted);
   if (exact) return { entry: toPublicEntry(exact), suggestions: [] as string[] };
   const loose = normalize(name);
   const candidates = loose
-    ? CATALOG.filter((e) => {
+    ? catalog.filter((e) => {
         const n = normalize(e.name);
         return n === loose || n.includes(loose) || loose.includes(n);
       })
@@ -125,15 +146,15 @@ export function findEntry(name: string) {
   return { entry: null, suggestions: candidates.slice(0, 10).map((e) => e.name) };
 }
 
-export function listCategories() {
-  const official = CATALOG.filter((e) => e.source === "Official").length;
+export function listCategories(catalog: StoredEntry[]) {
+  const official = catalog.filter((e) => e.source === "Official").length;
   return {
-    total: CATALOG.length,
+    total: catalog.length,
     official,
-    community: CATALOG.length - official,
-    new: CATALOG.filter((e) => e.isNew).length,
+    community: catalog.length - official,
+    new: catalog.filter((e) => e.isNew).length,
     categories: CATALOG_CATEGORIES.map((c) => {
-      const entries = CATALOG.filter((e) => e.category === c.label);
+      const entries = catalog.filter((e) => e.categoryId === c.id);
       const officialInCategory = entries.filter((e) => e.source === "Official").length;
       return {
         id: c.id,
@@ -165,4 +186,16 @@ export function quickstartContent(section?: QuickstartSection) {
       "ALPHA, NOT FOR PRODUCTION USE, UNOFFICIAL. Community guide for calling Convex from Blood. Blood is pre-alpha with unaudited TLS/crypto.",
     sections: ids.map((id) => ({ id, ...sections[id] })),
   };
+}
+
+export function categoryLabel(id: string): string | undefined {
+  return CATALOG_CATEGORIES.find((c) => c.id === id)?.label;
+}
+
+export function resolveCategory(value: string): { id: (typeof CATALOG_CATEGORIES)[number]["id"]; label: string } | null {
+  const wanted = value.trim().toLowerCase();
+  const found = CATALOG_CATEGORIES.find(
+    (c) => c.id === wanted || c.label.toLowerCase() === wanted,
+  );
+  return found ? { id: found.id, label: found.label } : null;
 }

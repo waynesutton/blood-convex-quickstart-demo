@@ -1,0 +1,131 @@
+import { useEffect, useState, type FormEvent, type MouseEvent } from "react";
+import { useMutation } from "convex/react";
+import { api } from "../convex/_generated/api";
+
+export function SubmitPage({ onNavigate }: { onNavigate: (e: MouseEvent<HTMLAnchorElement>, to: string) => void }) {
+  const issueFormToken = useMutation(api.submissions.issueFormToken);
+  const [token, setToken] = useState("");
+  const [url, setUrl] = useState("");
+  const [note, setNote] = useState("");
+  const [xHandle, setXHandle] = useState("");
+  const [website, setWebsite] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let cancelled = false;
+    void issueFormToken({}).then((result) => {
+      if (!cancelled) setToken(result.token);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [issueFormToken]);
+
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError("");
+    setBusy(true);
+    try {
+      const response = await fetch("/api/submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url, note, xHandle, website, token }),
+      });
+      const body = (await response.json()) as { ok?: boolean; message?: string };
+      if (body.ok) {
+        setDone(true);
+        return;
+      }
+      setError(body.message || "Could not submit this project.");
+      if (body.message?.includes("expired")) {
+        const next = await issueFormToken({});
+        setToken(next.token);
+      }
+    } catch {
+      setError("Could not submit this project. Try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="submit-page">
+      <div className="hero">
+        <h1>Submit a project</h1>
+        <p>
+          Suggest an app, tool, or resource built with Blood. Submissions are reviewed before anything is published.
+        </p>
+      </div>
+
+      <div className="panel-stack">
+        <section className="section-card" aria-labelledby="submit-form-heading">
+          <h2 id="submit-form-heading">Project details</h2>
+          {done ? (
+            <p className="submit-success" role="status">Thanks, it'll be reviewed</p>
+          ) : (
+            <form className="submit-form" onSubmit={(event) => void onSubmit(event)}>
+              <label className="submit-field">
+                <span>Link</span>
+                <input
+                  type="url"
+                  name="url"
+                  required
+                  maxLength={500}
+                  placeholder="https://"
+                  value={url}
+                  onChange={(e) => setUrl(e.target.value)}
+                  autoComplete="url"
+                />
+              </label>
+              <label className="submit-field">
+                <span>Note <span className="submit-optional">optional</span></span>
+                <textarea
+                  name="note"
+                  maxLength={280}
+                  rows={3}
+                  value={note}
+                  onChange={(e) => setNote(e.target.value)}
+                />
+              </label>
+              <label className="submit-field">
+                <span>X handle <span className="submit-optional">optional</span></span>
+                <input
+                  type="text"
+                  name="xHandle"
+                  maxLength={16}
+                  placeholder="@handle"
+                  value={xHandle}
+                  onChange={(e) => setXHandle(e.target.value)}
+                  autoComplete="off"
+                />
+              </label>
+              <div className="submit-hp" aria-hidden="true">
+                <label>
+                  Website
+                  <input
+                    type="text"
+                    name="website"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    value={website}
+                    onChange={(e) => setWebsite(e.target.value)}
+                  />
+                </label>
+              </div>
+              {error && <p className="submit-error" role="alert">{error}</p>}
+              <button type="submit" className="submit-button" disabled={busy || !token}>
+                {busy ? "Submitting" : "Submit for review"}
+              </button>
+              <p className="sub">
+                Nothing is published until it is reviewed. See the{" "}
+                <a href="/" onClick={(e) => onNavigate(e, "/")}>homepage</a> for the current list.
+              </p>
+            </form>
+          )}
+        </section>
+      </div>
+    </div>
+  );
+}

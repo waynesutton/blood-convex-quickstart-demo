@@ -1602,3 +1602,85 @@ html[data-theme="blood"] .convex-section .doc-body {
     white-space: normal;
   }
 }
+
+/* Submit page */
+.submit-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 12px;
+  max-width: 560px;
+}
+
+.submit-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--text-strong);
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.submit-optional {
+  font-weight: 400;
+  color: var(--text);
+}
+
+.submit-field input,
+.submit-field textarea {
+  font: inherit;
+  font-weight: 400;
+  color: var(--text-strong);
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 10px 12px;
+}
+
+.submit-button {
+  align-self: flex-start;
+  font: inherit;
+  font-weight: 700;
+  color: var(--text-strong);
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px 14px;
+  cursor: pointer;
+}
+
+.submit-button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.submit-success {
+  margin: 12px 0 0;
+  font-size: 18px;
+  color: var(--text-strong);
+}
+
+.submit-error {
+  margin: 0;
+  color: var(--text-strong);
+}
+
+.submit-hp {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.catalog-submit-link {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.catalog-submitted {
+  display: block;
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--text);
+}

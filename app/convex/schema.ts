@@ -1,6 +1,20 @@
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 
+export const linkValidator = v.object({ href: v.string(), label: v.string() });
+
+export const categoryIdValidator = v.union(
+  v.literal("apps"),
+  v.literal("web"),
+  v.literal("devtools"),
+  v.literal("ui"),
+  v.literal("games"),
+  v.literal("ai"),
+  v.literal("libraries"),
+  v.literal("docs"),
+  v.literal("directories"),
+);
+
 export default defineSchema({
   tasks: defineTable({
     text: v.string(),
@@ -9,4 +23,62 @@ export default defineSchema({
   })
     .index("by_createdAt", ["createdAt"])
     .index("by_completed", ["isCompleted"]),
+
+  // Published catalog. Seeded from app/src/catalog.ts; approved submissions are added here.
+  catalogEntries: defineTable({
+    slug: v.string(),
+    order: v.number(),
+    name: v.string(),
+    kind: v.union(v.literal("Demo"), v.literal("Resource")),
+    category: v.string(),
+    categoryId: categoryIdValidator,
+    repo: v.optional(linkValidator),
+    demo: v.optional(linkValidator),
+    description: v.string(),
+    source: v.union(v.literal("Official"), v.literal("Community")),
+    isNew: v.boolean(),
+    addedAt: v.number(),
+    submittedBy: v.optional(v.string()),
+    normalizedUrls: v.array(v.string()),
+    origin: v.union(v.literal("seed"), v.literal("submission"), v.literal("direct")),
+    submissionId: v.optional(v.id("submissions")),
+  })
+    .index("by_slug", ["slug"])
+    .index("by_order", ["order"]),
+
+  submissions: defineTable({
+    url: v.string(),
+    normalizedUrl: v.string(),
+    note: v.optional(v.string()),
+    xHandle: v.optional(v.string()),
+    status: v.union(v.literal("pending"), v.literal("approved"), v.literal("rejected")),
+    origin: v.union(v.literal("public"), v.literal("direct")),
+    publishOnDraft: v.boolean(),
+    createdAt: v.number(),
+    reviewedAt: v.optional(v.number()),
+    rejectReason: v.optional(v.string()),
+    draftStatus: v.union(
+      v.literal("queued"),
+      v.literal("ready"),
+      v.literal("error"),
+    ),
+    draftName: v.optional(v.string()),
+    draftAuthor: v.optional(v.string()),
+    draftDescription: v.optional(v.string()),
+    draftCategoryId: v.optional(categoryIdValidator),
+    draftErrors: v.optional(v.array(v.string())),
+    fetchedTitle: v.optional(v.string()),
+    fetchedDescription: v.optional(v.string()),
+    catalogSlug: v.optional(v.string()),
+    clientKey: v.optional(v.string()),
+  })
+    .index("by_status", ["status", "createdAt"])
+    .index("by_normalizedUrl", ["normalizedUrl"])
+    .index("by_createdAt", ["createdAt"]),
+
+  formTokens: defineTable({
+    token: v.string(),
+    issuedAt: v.number(),
+    used: v.boolean(),
+  }).index("by_token", ["token"]),
 });

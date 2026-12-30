@@ -8,12 +8,19 @@
  * @module
  */
 
+import type * as catalog from "../catalog.js";
 import type * as catalogData from "../catalogData.js";
+import type * as clientKey from "../clientKey.js";
 import type * as crons from "../crons.js";
+import type * as draft from "../draft.js";
 import type * as http from "../http.js";
+import type * as llmsText from "../llmsText.js";
 import type * as mcp from "../mcp.js";
 import type * as quickstartContent from "../quickstartContent.js";
+import type * as review from "../review.js";
+import type * as submissions from "../submissions.js";
 import type * as tasks from "../tasks.js";
+import type * as urls from "../urls.js";
 
 import type {
   ApiFromModules,
@@ -22,12 +29,19 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  catalog: typeof catalog;
   catalogData: typeof catalogData;
+  clientKey: typeof clientKey;
   crons: typeof crons;
+  draft: typeof draft;
   http: typeof http;
+  llmsText: typeof llmsText;
   mcp: typeof mcp;
   quickstartContent: typeof quickstartContent;
+  review: typeof review;
+  submissions: typeof submissions;
   tasks: typeof tasks;
+  urls: typeof urls;
 }>;
 
 /**

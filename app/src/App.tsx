@@ -1,17 +1,19 @@
 import { useEffect, useState, type MouseEvent } from "react";
+import { useQuery } from "convex/react";
+import { api } from "../convex/_generated/api";
 import { DemoPanel } from "./DemoPanel";
 import { MarkdownView } from "./MarkdownView";
 import { DemosResourcesPage } from "./DemosResourcesPage";
 import { GothicAsciiCanvas } from "./GothicAsciiCanvas";
 import { FooterAsciiCanvas } from "./FooterAsciiCanvas";
 import { AGENT_PROMPT } from "./agentPrompt";
-import { CATALOG } from "./catalog";
 import { AgentsPage } from "./AgentsPage";
+import { SubmitPage } from "./SubmitPage";
 import quickstartMd from "../../QUICKSTART.md?raw";
 import docsMd from "../../DOCS.md?raw";
 import resourcesMd from "../../RESOURCES.md?raw";
 
-type PageId = "home" | "convex" | "agents";
+type PageId = "home" | "convex" | "agents" | "submit";
 type ThemeId = "blood" | "light";
 type ConvexSectionId = "live" | "quickstart" | "docs" | "resources";
 
@@ -29,6 +31,11 @@ const PAGE_META: Record<PageId, { title: string; description: string; path: stri
     description:
       "Unofficial alpha Convex Quickstart: call Convex from Blood over the HTTP API or subscribe over WebSocket through the convex-rs C FFI, with a live tasks demo and benchmarks.",
     path: "/convex",
+  },
+  submit: {
+    title: "Submit a project | bloodbath",
+    description: "Suggest an app, tool, or resource built with Blood for bloodbath. Submissions are reviewed before anything is published.",
+    path: "/submit",
   },
   agents: {
     title: "For agents | bloodbath",
@@ -64,6 +71,7 @@ function readPage(): PageId {
   const path = currentPath();
   const hash = currentHash();
   if (path === "/agents") return "agents";
+  if (path === "/submit") return "submit";
   if (path === "/convex" || path in LEGACY_CONVEX_PATHS) return "convex";
   if (path === "/" && ["convex", "quickstart", "docs", "resources", "live"].includes(hash)) return "convex";
   return "home";
@@ -199,9 +207,11 @@ export function App() {
     }
   }, [theme]);
 
-  const official = CATALOG.filter((e) => e.source === "Official").length;
-  const community = CATALOG.length - official;
-  const fresh = CATALOG.filter((e) => e.isNew).length;
+  const catalog = useQuery(api.catalog.list);
+  const official = (catalog ?? []).filter((e) => e.source === "Official").length;
+  const community = (catalog ?? []).length - official;
+  const fresh = (catalog ?? []).filter((e) => e.isNew).length;
+  const total = catalog?.length;
 
   return (
     <>
@@ -238,6 +248,14 @@ export function App() {
               onClick={(e) => navigate(e, "/agents")}
             >
               For agents
+            </a>
+            <a
+              href="/submit"
+              className={page === "submit" ? "nav-tab active" : "nav-tab"}
+              aria-current={page === "submit" ? "page" : undefined}
+              onClick={(e) => navigate(e, "/submit")}
+            >
+              Submit a project
             </a>
           </nav>
           <div className="header-actions">
@@ -289,7 +307,7 @@ export function App() {
                 </p>
                 <dl className="bath-counts" aria-label="Catalog totals">
                   <div className="bath-count bath-count-total">
-                    <dd>{CATALOG.length}</dd>
+                    <dd>{total ?? ""}</dd>
                     <dt>Total</dt>
                   </div>
                   <div className="bath-count">
@@ -310,11 +328,13 @@ export function App() {
                   <a href="/convex" onClick={(e) => navigate(e, "/convex")}>Convex Quickstart</a>
                 </p>
               </section>
-              <DemosResourcesPage home />
+              <DemosResourcesPage home onNavigate={navigate} />
             </>
           )}
 
           {page === "agents" && <AgentsPage onNavigate={navigate} />}
+
+          {page === "submit" && <SubmitPage onNavigate={navigate} />}
 
           {page === "convex" && (
             <div className="convex-page">

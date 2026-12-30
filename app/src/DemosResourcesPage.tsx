@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
+import { useQuery } from "convex/react";
+import { api } from "../convex/_generated/api";
 import {
-  CATALOG,
   CATALOG_CATEGORIES,
   type CatalogCategoryId,
   type CatalogEntry,
@@ -105,7 +106,27 @@ function LinkCell({ entry, field }: { entry: CatalogEntry; field: "repo" | "demo
   );
 }
 
-export function DemosResourcesPage({ home = false }: { home?: boolean }) {
+type ListedEntry = CatalogEntry & { submittedBy?: string | null };
+
+export function DemosResourcesPage({
+  home = false,
+  onNavigate,
+}: {
+  home?: boolean;
+  onNavigate?: (e: MouseEvent<HTMLAnchorElement>, to: string) => void;
+}) {
+  const loaded = useQuery(api.catalog.list);
+  const CATALOG: ListedEntry[] = (loaded ?? []).map((entry) => ({
+    name: entry.name,
+    kind: entry.kind,
+    category: entry.category as CatalogEntry["category"],
+    repo: entry.repo ?? undefined,
+    demo: entry.demo ?? undefined,
+    description: entry.description,
+    source: entry.source,
+    isNew: entry.isNew,
+    submittedBy: entry.submittedBy,
+  }));
   const [view, setView] = useState<CatalogView>(readView);
   const searchRef = useRef<HTMLInputElement>(null);
 
@@ -141,7 +162,7 @@ export function DemosResourcesPage({ home = false }: { home?: boolean }) {
       result.sort((a, b) => Number(b.source === "Official") - Number(a.source === "Official"));
     if (view.sort === "category") result.sort((a, b) => categoryOrder(a) - categoryOrder(b));
     return result;
-  }, [matches, view.sort]);
+  }, [matches, view.sort, loaded]);
 
   const official = CATALOG.filter((e) => e.source === "Official").length;
   const community = CATALOG.length - official;
@@ -179,8 +200,15 @@ export function DemosResourcesPage({ home = false }: { home?: boolean }) {
       <section className="section-card" aria-labelledby="catalog-heading">
         <div className="catalog-toolbar">
           <h2 id="catalog-heading">
-            Showing {rows.length} of {CATALOG.length} total
+            {loaded === undefined ? "Loading the list" : `Showing ${rows.length} of ${CATALOG.length} total`}
           </h2>
+          <a
+            className="catalog-submit-link"
+            href="/submit"
+            onClick={(e) => onNavigate?.(e, "/submit")}
+          >
+            Submit a project
+          </a>
           <div className="catalog-filters" role="group" aria-label="Filter by source">
             {SOURCES.map((f) => (
               <button
@@ -323,6 +351,9 @@ export function DemosResourcesPage({ home = false }: { home?: boolean }) {
                     <td className="catalog-name" role="cell">
                       <span className="catalog-entry-name">{entry.name}</span>
                       {entry.isNew && <span className="catalog-new" title="New since Dec 27, 2026">New</span>}
+                      {entry.submittedBy && (
+                        <span className="catalog-submitted">Submitted by @{entry.submittedBy}</span>
+                      )}
                       <span className="catalog-entry-category">
                         <span className="sr-only">Category: </span>
                         {entry.category}

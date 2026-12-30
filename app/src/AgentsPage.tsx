@@ -1,5 +1,6 @@
 import { useState, type MouseEvent } from "react";
-import { CATALOG } from "./catalog";
+import { useQuery } from "convex/react";
+import { api } from "../convex/_generated/api";
 
 const MCP_URL = "https://bloodbath.sh/mcp";
 
@@ -89,14 +90,15 @@ function CopyBlock({ id, label, code }: { id: string; label: string; code: strin
 }
 
 export function AgentsPage({ onNavigate }: { onNavigate: (e: MouseEvent<HTMLAnchorElement>, to: string) => void }) {
-  const official = CATALOG.filter((e) => e.source === "Official").length;
+  const catalog = useQuery(api.catalog.list) ?? [];
+  const official = catalog.filter((e) => e.source === "Official").length;
   return (
     <div className="agents-page">
       <div className="hero">
         <h1>For agents</h1>
         <p>
           Agents can read bloodbath as plain text or through a read-only MCP server. Both come from the same
-          catalog as the homepage, currently {CATALOG.length} entries ({official} Official, {CATALOG.length - official} Community),
+          catalog as the homepage, currently {catalog.length} entries ({official} Official, {catalog.length - official} Community),
           and update whenever the catalog changes.
         </p>
       </div>
@@ -105,7 +107,7 @@ export function AgentsPage({ onNavigate }: { onNavigate: (e: MouseEvent<HTMLAnch
         <section className="section-card" aria-labelledby="agents-text">
           <h2 id="agents-text">Plain text files</h2>
           <p className="sub">
-            Both files are generated from the catalog on every deploy and served as text/plain.
+            Both files are generated from the catalog table on each request and served as text/plain.
           </p>
           <ul className="agents-list">
             <li>

@@ -2,7 +2,7 @@ import { McpServer, tool, type McpUser, type ToolCtx } from "@convex-dev/mcp";
 import { ConvexError } from "convex/values";
 import { RateLimiter, MINUTE } from "@convex-dev/rate-limiter";
 import { v } from "convex/values";
-import { components } from "./_generated/api";
+import { components, internal } from "./_generated/api";
 import {
   entryValidator,
   findEntry,
@@ -12,6 +12,7 @@ import {
   QUICKSTART_SECTIONS,
   searchCatalog,
   SITE,
+  type StoredEntry,
 } from "./catalogData";
 
 // Per-client limit: 60 requests per minute, with a burst of up to 20.
@@ -45,9 +46,10 @@ const tools = {
       entries: v.array(entryValidator),
     }),
     annotations: readOnly,
-    handler: async (_ctx, args) => {
+    handler: async (ctx, args) => {
       try {
-        return searchCatalog(args);
+        const catalog: StoredEntry[] = await ctx.runQuery(internal.catalog.allInternal, {});
+        return searchCatalog(catalog, args);
       } catch (error) {
         throw new ConvexError(error instanceof Error ? error.message : String(error));
       }
@@ -64,7 +66,10 @@ const tools = {
       suggestions: v.array(v.string()),
     }),
     annotations: readOnly,
-    handler: async (_ctx, args) => findEntry(args.name),
+    handler: async (ctx, args) => {
+      const catalog: StoredEntry[] = await ctx.runQuery(internal.catalog.allInternal, {});
+      return findEntry(catalog, args.name);
+    },
   }),
 
   list_categories: tool({
@@ -90,7 +95,10 @@ const tools = {
       ),
     }),
     annotations: readOnly,
-    handler: async () => listCategories(),
+    handler: async (ctx) => {
+      const catalog: StoredEntry[] = await ctx.runQuery(internal.catalog.allInternal, {});
+      return listCategories(catalog);
+    },
   }),
 
   get_convex_quickstart: tool({
