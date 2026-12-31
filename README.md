@@ -1,5 +1,7 @@
 # bloodbath
 
+[![written in Blood](app/public/badges/written-in-blood.svg)](https://github.com/build-on-blood)
+
 > **ALPHA — NOT FOR PRODUCTION USE — UNOFFICIAL**
 >
 > Unofficial, experimental community quickstart, docs, and live demo for connecting the [Blood](https://blood-lang.org) programming language ([`anomalyco/blood`](https://github.com/anomalyco/blood)) to [Convex](https://www.convex.dev). Not affiliated with or endorsed by Convex or Blood. Blood is pre-alpha with unaudited TLS/crypto—do not use in production.
@@ -44,3 +46,7 @@ For building and running the native Blood HTTP client (`app/blood-client`) and r
 - Convex Quickstart: [https://bloodbath.sh/convex](https://bloodbath.sh/convex)
 - Blood language: [blood-lang.org](https://blood-lang.org) · [`anomalyco/blood`](https://github.com/anomalyco/blood)
 - Convex docs: [docs.convex.dev](https://docs.convex.dev)
+
+## Badge attribution
+
+The "written in Blood" badge is from the [Build on Blood brand kit](https://github.com/build-on-blood/brand-kit), copyright (c) 2026 build-on-blood contributors, and is used unchanged under the [MIT License](app/public/badges/LICENSE-build-on-blood.txt).

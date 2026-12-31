@@ -425,6 +425,14 @@ export function App() {
               </a>
             </span>
             <span className="footer-note">Unofficial, not affiliated with Anomaly or the Blood team.</span>
+            <a
+              className="footer-blood-badge"
+              href="https://github.com/build-on-blood"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <img src="/badges/written-in-blood.svg" alt="written in Blood — Build on Blood on GitHub" width={116} height={20} />
+            </a>
           </div>
           <div className="footer-links">
             <a href="/" onClick={(e) => navigate(e, "/")}>Demos</a>
