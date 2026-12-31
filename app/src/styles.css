@@ -39,6 +39,10 @@ html[data-theme="blood"] {
   color-scheme: dark;
 }
 
+html {
+  overflow-x: clip;
+}
+
 html, body {
   margin: 0;
   padding: 0;
@@ -351,6 +355,7 @@ a:hover {
 }
 
 .table-scroll {
+  position: relative;
   width: 100%;
   overflow-x: auto;
 }
@@ -1636,6 +1641,7 @@ html[data-theme="blood"] .convex-section .doc-body {
 }
 
 .x-row-track {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 12px;
@@ -1750,8 +1756,9 @@ html[data-theme="blood"] .convex-section .doc-body {
     display: flex;
     gap: 12px;
     overflow-x: auto;
+    overscroll-behavior-x: contain;
     padding-bottom: 6px;
-    scroll-snap-type: x proximity;
+    scroll-snap-type: x mandatory;
     -webkit-overflow-scrolling: touch;
   }
 
@@ -1763,7 +1770,23 @@ html[data-theme="blood"] .convex-section .doc-body {
 
 @media (max-width: 640px) {
   .x-card {
-    flex-basis: 78%;
-    max-width: 280px;
+    flex: 0 0 82%;
+    max-width: none;
   }
+}
+
+@media (max-width: 360px) {
+  .bath-wordmark {
+    gap: 10px;
+    font-size: 46px;
+  }
+  .bath-wordmark-drop {
+    font-size: 38px;
+  }
+}
+
+.catalog-load-more {
+  display: flex;
+  justify-content: center;
+  margin-top: 20px;
 }

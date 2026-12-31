@@ -9,6 +9,8 @@ import {
   type CatalogSource,
 } from "./catalog";
 
+const PAGE_SIZE = 50;
+
 type SortId = "default" | "newest" | "name" | "name-desc" | "source" | "category";
 type Facet = "cat" | "src" | "kind";
 
@@ -128,6 +130,7 @@ export function DemosResourcesPage({
     submittedBy: entry.submittedBy,
   }));
   const [view, setView] = useState<CatalogView>(readView);
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const searchRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -152,6 +155,11 @@ export function DemosResourcesPage({
     if (focusSearch) searchRef.current?.focus();
   }
 
+  const viewKey = JSON.stringify(view);
+  useEffect(() => {
+    setVisibleCount(PAGE_SIZE);
+  }, [viewKey]);
+
   const matches = useMemo(() => matcher(view), [view]);
   const rows = useMemo(() => {
     const result = CATALOG.filter((e) => matches(e));
@@ -163,6 +171,10 @@ export function DemosResourcesPage({
     if (view.sort === "category") result.sort((a, b) => categoryOrder(a) - categoryOrder(b));
     return result;
   }, [matches, view.sort, loaded]);
+
+  const paged = home;
+  const visibleRows = paged ? rows.slice(0, visibleCount) : rows;
+  const hasMore = paged && visibleRows.length < rows.length;
 
   const official = CATALOG.filter((e) => e.source === "Official").length;
   const community = CATALOG.length - official;
@@ -199,8 +211,8 @@ export function DemosResourcesPage({
 
       <section className="section-card" aria-labelledby="catalog-heading">
         <div className="catalog-toolbar">
-          <h2 id="catalog-heading">
-            {loaded === undefined ? "Loading the list" : `Showing ${rows.length} of ${CATALOG.length} total`}
+          <h2 id="catalog-heading" aria-live="polite">
+            {loaded === undefined ? "Loading the list" : `Showing ${visibleRows.length} of ${CATALOG.length} total`}
           </h2>
           <a
             className="catalog-submit-link"
@@ -346,7 +358,7 @@ export function DemosResourcesPage({
                 </tr>
               </thead>
               <tbody role="rowgroup">
-                {rows.map((entry) => (
+                {visibleRows.map((entry) => (
                   <tr key={entry.name} role="row">
                     <td className="catalog-name" role="cell">
                       <span className="catalog-entry-name">{entry.name}</span>
@@ -371,6 +383,17 @@ export function DemosResourcesPage({
                 ))}
               </tbody>
             </table>
+          </div>
+        )}
+        {hasMore && (
+          <div className="catalog-load-more">
+            <button
+              type="button"
+              className="catalog-reset-empty"
+              onClick={() => setVisibleCount((n) => n + PAGE_SIZE)}
+            >
+              Load more
+            </button>
           </div>
         )}
       </section>
