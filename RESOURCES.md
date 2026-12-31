@@ -3,7 +3,7 @@
 > **ALPHA — NOT FOR PRODUCTION USE — UNOFFICIAL**
 >
 > This is an **unofficial, experimental community guide and demo**. It is **not** an official Convex or Blood integration.
-> Blood (`anomalyco/blood`) is early pre-alpha with no backward compatibility before 1.0, and Blood's cryptography and TLS implementation (`pkg/tls`, `pkg/http`) are unaudited. **Do not use this in production.**
+> Blood (`anomalyco/blood`) is early pre-alpha with no backward compatibility before 1.0. AWS-LC, used by `tls.awslc`, is audited; Blood's wrapper around it has not been audited separately, and the pure-Blood TLS implementation is unaudited. **Do not use this in production.**
 
 Every Blood demo and resource on bloodbath is listed in one table on the [bloodbath homepage](https://bloodbath.sh/), where you can filter by category, source, and type, search, and sort. This page is part of the [Convex Quickstart](https://bloodbath.sh/convex).
 

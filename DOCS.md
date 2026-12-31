@@ -3,7 +3,7 @@
 > **ALPHA — NOT FOR PRODUCTION USE — UNOFFICIAL**
 >
 > This is an **unofficial, experimental community guide and demo**. It is **not** an official Convex or Blood integration.
-> Blood (`anomalyco/blood`) is early pre-alpha with no backward compatibility before 1.0, and Blood's cryptography and TLS implementation (`pkg/tls`, `pkg/http`) are unaudited. **Do not use this in production.**
+> Blood (`anomalyco/blood`) is early pre-alpha with no backward compatibility before 1.0. AWS-LC, used by `tls.awslc`, is audited; Blood's wrapper around it has not been audited separately, and the pure-Blood TLS implementation is unaudited. **Do not use this in production.**
 
 ## Overview
 
@@ -58,20 +58,24 @@ Blood enforces explicit host capabilities in `package.blood`. Adding `http` requ
 
 - Direct caps: `[.Clock, .Fs, .Net, .Process, .Random, .Scheduler]`
 - Transitive grants:
-  - `Grant { via: ["http", "schedule"], caps: [.Clock] }`
-  - `Grant { via: ["http", "tls"], caps: [.Fs] }`
-  - `Grant { via: ["http", "tls.io"], caps: [.Fs, .Net] }`
+  - `Grant { via: ["http", "schedule"], source: .Blood, caps: [.Clock] }`
+  - `Grant { via: ["http", "tls"], source: .Blood, caps: [.Fs] }`
+  - `Grant { via: ["http", "tls.io"], source: .Blood, caps: [.Fs, .Net] }`
+- TLS backend dependency:
+  - `Dep { name: "tls.awslc", source: .Blood, caps: [.Fs, .Random], allow_ffi: true }`
+
+Every root `Grant` needs `source`. Since 0.0.27 there is no default TLS backend.
 
 ### HTTPS by default vs. local HTTP testing
 
 Blood's `http.Client.Host` bundle (`std.sys.Host`, `std.tasks.PoolTasks`, `http.DnsLookup`, `http.Client.Live`) **fails closed by default**: cleartext `http://` and private/loopback IP addresses are rejected unless explicitly allowed.
 
-- **Against Convex Cloud (`https://<deployment>.convex.cloud`):** Use `provide { http.Client.Host } { ... }`.
+- **Against Convex Cloud (`https://<deployment>.convex.cloud`):** Use `provide { tls.awslc.Sys, tls.awslc.Live, http.Client.Host } { ... }`.
 - **Against a local HTTP dev/test server (`http://127.0.0.1:...`)**: Explicitly opt in with `ClientFetchConfig`:
 
 ```blood
 let local_cfg = http.ClientFetchConfig { allow_http: true, allow_private_ips: true }
-provide { std.sys.Host, http.DnsLookup, http.ClientFetch(local_cfg) } {
+provide { std.sys.Host, tls.awslc.Sys, tls.awslc.Live, http.DnsLookup, http.ClientFetch(local_cfg) } {
     // local HTTP calls allowed inside this scope only
 }
 ```
@@ -83,9 +87,9 @@ Use `@derive(std.Json)` on request and response structs (and add `Copy` on value
 ```blood
 @derive(std.Json, Copy)
 pub struct TaskStats {
-    pub total: u64,
-    pub open: u64,
-    pub completed: u64,
+    pub total: f64,
+    pub open: f64,
+    pub completed: f64,
 }
 ```
 
@@ -165,8 +169,8 @@ When benchmarking or stress-testing a Convex cloud deployment from Blood, pair c
 ## Current Limitations & Caveats
 
 - **Alpha & Unofficial:** Neither Convex nor Blood endorses or maintains this integration. Do not use in production.
-- **Unaudited TLS & Cryptography:** Blood's `pkg/tls` and `pkg/http` TLS 1.3 stack is explicitly marked unaudited by the Blood authors.
-- **Pre-1.0 Breaking Changes:** Blood syntax, `std`, and `pkg/http` APIs change frequently before 1.0 (this guide was verified on `v0.0.23`).
+- **TLS & Cryptography:** AWS-LC, used by `tls.awslc`, is audited. Blood's wrapper around it has not been audited separately, and the pure-Blood TLS implementation is unaudited.
+- **Pre-1.0 Breaking Changes:** Blood syntax, `std`, and `pkg/http` APIs change frequently before 1.0 (this guide was verified on `v0.0.29`).
 - **No Pure-Blood Realtime Subscriptions Yet:** Pure-Blood `pkg/http` calls to `/api/query` are request/response only. Realtime WebSocket `.subscribe()` is currently prototyped via the unofficial `convex-rs` C FFI bridge (`app/blood-realtime/`).
 - **JSON Format Limits:** Convex's HTTP API `format: "json"` does not represent all Convex value types losslessly.
 

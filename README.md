@@ -4,7 +4,7 @@
 
 > **ALPHA — NOT FOR PRODUCTION USE — UNOFFICIAL**
 >
-> Unofficial, experimental community quickstart, docs, and live demo for connecting the [Blood](https://blood-lang.org) programming language ([`anomalyco/blood`](https://github.com/anomalyco/blood)) to [Convex](https://www.convex.dev). Not affiliated with or endorsed by Convex or Blood. Blood is pre-alpha with unaudited TLS/crypto—do not use in production.
+> Unofficial, experimental community quickstart, docs, and live demo for connecting the [Blood](https://blood-lang.org) programming language ([`anomalyco/blood`](https://github.com/anomalyco/blood)) to [Convex](https://www.convex.dev). Not affiliated with or endorsed by Convex or Blood. Blood is pre-alpha. AWS-LC, used by `tls.awslc`, is audited; Blood's wrapper around it has not been audited separately, and the pure-Blood TLS implementation is unaudited. Do not use in production.
 
 ![bloodbath: Blood apps, tools and resources](app/public/og.png)
 

@@ -3,30 +3,32 @@
 > **ALPHA — NOT FOR PRODUCTION USE — UNOFFICIAL**
 >
 > This is an **unofficial, experimental community guide and demo**. It is **not** an official Convex or Blood integration.
-> Blood (`anomalyco/blood`) is early pre-alpha with no backward compatibility before 1.0, and Blood's cryptography and TLS implementation (`pkg/tls`, `pkg/http`) are unaudited. **Do not use this in production.**
+> Blood (`anomalyco/blood`) is early pre-alpha with no backward compatibility before 1.0. AWS-LC, used by `tls.awslc`, is audited; Blood's wrapper around it has not been audited separately, and the pure-Blood TLS implementation is unaudited. **Do not use this in production.**
 
 Learn how to connect a [Blood](https://github.com/anomalyco/blood) application to a [Convex](https://www.convex.dev/) backend using the [Convex HTTP API](https://docs.convex.dev/http-api.md) and Blood's first-party `http` package (`pkg/http`) with `@derive(std.Json)`.
 
-This quickstart was verified with **Blood 0.0.23**, **Clang 19.1.7**, and the **Convex HTTP API** (`/api/query`, `/api/mutation`).
+This quickstart was verified with **Blood 0.0.29**, **Clang 19.1.7**, and the **Convex HTTP API** (`/api/query`, `/api/mutation`).
 
 ## Prerequisites
 
-- **Node.js 18+** (for the Convex CLI and backend functions)
-- **Blood toolchain** (`0.0.23+`) and platform compiler requirements:
+- **Node.js 22+** (for the Convex CLI and backend functions)
+- **Blood toolchain** (`0.0.29`) and platform compiler requirements:
   - macOS 15+ on Apple Silicon: Xcode Command Line Tools
   - Linux x86-64 / arm64: glibc 2.27+, Clang 16+ (`lld` / `wasm-ld` if targeting WebAssembly)
 - A Convex account (or use the included local HTTP API harness in `app/scripts/local-convex-http.mjs` to test offline first)
+- To build for older CPUs, set `BLOOD_CPU=generic`. Windows 10/11 x86-64 support is experimental.
 
 ## 1. Install Blood
 
 Run the official Blood installer:
 
 ```sh
-curl -fsSLO https://github.com/anomalyco/blood/raw/HEAD/tools/install/install.sh &&
-  sh install.sh
+curl -fsSL https://blood-lang.org/install.sh | sh
 export PATH="$HOME/.blood/bin:$PATH"
 blood --version
 ```
+
+On Windows, use the experimental installer `install.ps1` described in the [Blood Windows guide](https://github.com/anomalyco/blood/blob/v0.0.29/docs/windows-bootstrap.md).
 
 ## 2. Create the Convex backend
 
@@ -100,6 +102,8 @@ Scaffold a Blood package and add the first-party `http` dependency:
 ```sh
 blood new blood-client
 cd blood-client
+blood pkg add http
+blood pkg add tls.awslc
 ```
 
 Update `package.blood` with the `http` dependency and its required capability grants (as reported by `blood pkg add http`):
@@ -111,11 +115,13 @@ Package {
     entry: "blood_client.main"
     deps: [
         Dep { name: "http", source: .Blood, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
+        Dep { name: "tls.awslc", source: .Blood, caps: [.Fs, .Random], allow_ffi: true }
     ]
+    toolchain: "0.0.29"
     grants: [
-        Grant { via: ["http", "schedule"], caps: [.Clock] }
-        Grant { via: ["http", "tls"], caps: [.Fs] }
-        Grant { via: ["http", "tls.io"], caps: [.Fs, .Net] }
+        Grant { via: ["http", "schedule"], source: .Blood, caps: [.Clock] }
+        Grant { via: ["http", "tls"], source: .Blood, caps: [.Fs] }
+        Grant { via: ["http", "tls.io"], source: .Blood, caps: [.Fs, .Net] }
     ]
 }
 ```
@@ -125,6 +131,10 @@ Lock and verify dependencies:
 ```sh
 blood pkg lock
 ```
+
+## Upgrading from 0.0.23
+
+Blood 0.0.27 requires every root `Grant` to include `source`, and it no longer provides a default TLS backend. Edit `package.blood` by hand: `blood rewrite` rejects a manifest whose grants are missing `source`. Add `source: .Blood` to each root grant, add the `tls.awslc` dependency, and provide `tls.awslc.Sys, tls.awslc.Live` before the HTTP layers in `main`. Then run `blood pkg update` so `package.lock` moves from the v0.0.23 pins to v0.0.29.
 
 ## 4. Call Convex from Blood
 

@@ -297,11 +297,11 @@ pub fn main() -> u8 {
 
     if base_url.starts_with("http://") || allow_private {
         let cfg = http.ClientFetchConfig { allow_http: base_url.starts_with("http://"), allow_private_ips: true }
-        provide { std.sys.Host, http.DnsLookup, http.ClientFetch(cfg) } {
+        provide { std.sys.Host, tls.awslc.Sys, tls.awslc.Live, http.DnsLookup, http.ClientFetch(cfg) } {
             dispatch_cli(base_url, mode, iters, auth_token)
         }
     } else {
-        provide { http.Client.Host } {
+        provide { tls.awslc.Sys, tls.awslc.Live, http.Client.Host } {
             dispatch_cli(base_url, mode, iters, auth_token)
         }
     }
