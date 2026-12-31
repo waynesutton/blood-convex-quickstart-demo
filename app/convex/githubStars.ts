@@ -2,6 +2,9 @@ import { v } from "convex/values";
 import { internalMutation, internalQuery, internalAction } from "./_generated/server";
 import { internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
+import { parseGithubRepo, starLink } from "./githubStarLinks";
+
+export { parseGithubRepo, starLink };
 
 const CONCURRENCY = 5;
 const WRITE_BATCH = 25;
@@ -19,23 +22,6 @@ type SyncResult = {
   stopped: boolean;
 };
 
-export function parseGithubRepo(href: string): { owner: string; repo: string } | null {
-  try {
-    const url = new URL(href);
-    if (url.protocol !== "https:" && url.protocol !== "http:") return null;
-    if (!["github.com", "www.github.com"].includes(url.hostname.toLowerCase())) return null;
-    const parts = url.pathname.split("/").filter(Boolean);
-    if (parts.length < 2) return null;
-    const owner = decodeURIComponent(parts[0]);
-    const repo = decodeURIComponent(parts[1]).replace(/\.git$/i, "");
-    if (!/^[A-Za-z0-9][A-Za-z0-9_-]*$/.test(owner)) return null;
-    if (!/^[A-Za-z0-9._-]+$/.test(repo) || repo === "." || repo === "..") return null;
-    return { owner, repo };
-  } catch {
-    return null;
-  }
-}
-
 export const targets = internalQuery({
   args: {},
   returns: v.array(v.object({
@@ -45,13 +31,15 @@ export const targets = internalQuery({
   })),
   handler: async (ctx) => {
     const rows = await ctx.db.query("catalogEntries").collect();
-    return rows
-      .filter((row) => row.repo && parseGithubRepo(row.repo.href))
-      .map((row) => ({
+    return rows.flatMap((row) => {
+      const href = starLink(row);
+      if (!href) return [];
+      return [{
         id: row._id,
-        href: row.repo!.href,
+        href,
         ...(row.starsFetchedAt !== undefined ? { starsFetchedAt: row.starsFetchedAt } : {}),
-      }));
+      }];
+    });
   },
 });
 
@@ -71,12 +59,40 @@ export const save = internalMutation({
     for (const update of args.updates) {
       if (!Number.isSafeInteger(update.stars) || update.stars < 0) throw new Error("Invalid star count.");
       const entry = await ctx.db.get(update.id);
-      if (!entry || entry.repo?.href !== update.href) continue;
+      if (!entry) continue;
+      const href = starLink(entry);
+      if (!href || href !== update.href) continue;
       if (entry.starsFetchedAt !== undefined && entry.starsFetchedAt > args.fetchedAt) continue;
       await ctx.db.patch(entry._id, { stars: update.stars, starsFetchedAt: args.fetchedAt });
       saved++;
     }
     return saved;
+  },
+});
+
+export const clearIneligible = internalMutation({
+  args: {},
+  returns: v.array(v.object({
+    name: v.string(),
+    repo: v.union(v.string(), v.null()),
+    demo: v.union(v.string(), v.null()),
+    previousStars: v.union(v.number(), v.null()),
+  })),
+  handler: async (ctx) => {
+    const rows = await ctx.db.query("catalogEntries").collect();
+    const cleared = [];
+    for (const row of rows) {
+      if (row.stars === undefined && row.starsFetchedAt === undefined) continue;
+      if (starLink(row)) continue;
+      await ctx.db.patch(row._id, { stars: undefined, starsFetchedAt: undefined });
+      cleared.push({
+        name: row.name,
+        repo: row.repo?.href ?? null,
+        demo: row.demo?.href ?? null,
+        previousStars: row.stars ?? null,
+      });
+    }
+    return cleared;
   },
 });
 

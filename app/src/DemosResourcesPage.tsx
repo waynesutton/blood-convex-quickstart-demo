@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import { createPortal } from "react-dom";
 import { useQuery } from "convex/react";
 import { api } from "../convex/_generated/api";
+import { parseGithubRepo, starLink } from "../convex/githubStarLinks";
 import {
   CATALOG_CATEGORIES,
   type CatalogCategoryId,
@@ -131,13 +132,14 @@ const categoryOrder = (entry: CatalogEntry) =>
 
 function LinkCell({ entry, field }: { entry: CatalogEntry; field: "repo" | "demo" }) {
   const value = entry[field];
+  const starField = entry.demo && starLink(entry) !== undefined && !(entry.repo && parseGithubRepo(entry.repo.href)) ? "demo" : "repo";
   return (
     <td className={value ? "catalog-link-cell" : "catalog-link-cell missing"} role="cell">
       {value ? (
         <>
           <span className="catalog-mobile-label">{field === "repo" ? "Repo: " : "Demo: "}</span>
           <a href={value.href} target="_blank" rel="noopener noreferrer">{value.label}</a>
-          {field === "repo" && <StarCount stars={entry.stars} />}
+          {field === starField && <StarCount stars={entry.stars} />}
         </>
       ) : (
         <span className="catalog-empty">—</span>
