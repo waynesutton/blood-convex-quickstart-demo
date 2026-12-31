@@ -89,6 +89,12 @@ export function SubmitPage({ onNavigate }: { onNavigate: (e: MouseEvent<HTMLAnch
         <p>
           Suggest an app, tool, or resource built with Blood. Submissions are reviewed before anything is published.
         </p>
+        <p className="index-scan-note index-scan-note-submit">
+          The index checks X for new Blood projects every 6 hours.{" "}
+          {status && !status.open && !done
+            ? "You can come back and submit one here when submissions reopen."
+            : "You can also submit one here anytime."}
+        </p>
       </div>
 
       <div className="panel-stack">

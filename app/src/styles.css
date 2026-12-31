@@ -2222,3 +2222,33 @@ html[data-theme="blood"] .site-footer-inner {
     grid-column: 1 / -1;
   }
 }
+
+.main-wrap .index-scan-note {
+  width: 100%;
+  max-width: 100%;
+  margin: 12px 0 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.6;
+  color: var(--muted);
+  overflow-wrap: break-word;
+  text-wrap: pretty;
+}
+
+.index-scan-note-home {
+  text-align: center;
+}
+
+.main-wrap .index-scan-note a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.main-wrap .index-scan-note a:hover {
+  color: var(--text-strong);
+}

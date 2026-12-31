@@ -323,6 +323,10 @@ export function App() {
                       <dt>New since Dec 27</dt>
                     </div>
                   </dl>
+                  <p className="index-scan-note index-scan-note-home">
+                    The index checks X for new Blood projects every 6 hours. You can also{" "}
+                    <a href="/submit" onClick={(e) => navigate(e, "/submit")}>submit one anytime</a>.
+                  </p>
                   <div className="bath-search-host" ref={setHeroSearchHost} />
                   <p className="bath-links">
                     <a href="#demos" onClick={(e) => navigate(e, "/#demos")}>Browse the list</a>
