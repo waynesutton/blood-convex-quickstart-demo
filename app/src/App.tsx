@@ -300,29 +300,29 @@ export function App() {
             <>
               <section className="bath-hero" aria-labelledby="bath-title">
                 <h1 id="bath-title" className="sr-only">bloodbath</h1>
-                <dl className="bath-counts" aria-label="Catalog totals">
-                  <div className="bath-count bath-count-total">
-                    <dd>{total ?? ""}</dd>
-                    <dt>Total</dt>
-                  </div>
-                  <div className="bath-count">
-                    <dd>{official}</dd>
-                    <dt>Official</dt>
-                  </div>
-                  <div className="bath-count">
-                    <dd>{community}</dd>
-                    <dt>Community</dt>
-                  </div>
-                  <div className="bath-count">
-                    <dd>{fresh}</dd>
-                    <dt>New since Dec 27</dt>
-                  </div>
-                </dl>
                 <div className="bath-hero-center">
                   <p className="bath-pitch">
                     A community index of apps, tools and resources built with{" "}
                     <a href="https://github.com/anomalyco/blood" target="_blank" rel="noopener noreferrer">Anomaly's Blood language</a>.
                   </p>
+                  <dl className="bath-counts" aria-label="Catalog totals">
+                    <div className="bath-count bath-count-total">
+                      <dd>{total ?? ""}</dd>
+                      <dt>Total</dt>
+                    </div>
+                    <div className="bath-count">
+                      <dd>{official}</dd>
+                      <dt>Official</dt>
+                    </div>
+                    <div className="bath-count">
+                      <dd>{community}</dd>
+                      <dt>Community</dt>
+                    </div>
+                    <div className="bath-count">
+                      <dd>{fresh}</dd>
+                      <dt>New since Dec 27</dt>
+                    </div>
+                  </dl>
                   <div className="bath-search-host" ref={setHeroSearchHost} />
                   <p className="bath-links">
                     <a href="#demos" onClick={(e) => navigate(e, "/#demos")}>Browse the list</a>
