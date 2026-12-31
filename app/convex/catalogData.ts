@@ -24,6 +24,8 @@ export const entryValidator = v.object({
   source: v.union(v.literal("Official"), v.literal("Community")),
   isNew: v.boolean(),
   submittedBy: v.union(v.string(), v.null()),
+  stars: v.optional(v.number()),
+  starsFetchedAt: v.optional(v.number()),
 });
 
 export type PublicEntry = {
@@ -37,6 +39,8 @@ export type PublicEntry = {
   source: "Official" | "Community";
   isNew: boolean;
   submittedBy: string | null;
+  stars?: number;
+  starsFetchedAt?: number;
 };
 
 export type StoredEntry = {
@@ -54,6 +58,8 @@ export type StoredEntry = {
   addedAt: number;
   submittedBy?: string;
   normalizedUrls: string[];
+  stars?: number;
+  starsFetchedAt?: number;
 };
 
 export function toPublicEntry(entry: StoredEntry): PublicEntry {
@@ -68,6 +74,8 @@ export function toPublicEntry(entry: StoredEntry): PublicEntry {
     source: entry.source,
     isNew: Boolean(entry.isNew),
     submittedBy: entry.submittedBy ?? null,
+    ...(entry.stars !== undefined ? { stars: entry.stars } : {}),
+    ...(entry.starsFetchedAt !== undefined ? { starsFetchedAt: entry.starsFetchedAt } : {}),
   };
 }
 

@@ -12,8 +12,39 @@ import {
 
 const PAGE_SIZE = 50;
 
-type SortId = "default" | "newest" | "name" | "name-desc" | "source" | "category";
-type Facet = "cat" | "src" | "kind";
+type SortId = "default" | "newest" | "stars" | "name" | "name-desc" | "source" | "category";
+type Facet = "cat" | "src" | "kind" | "stars";
+type StarsFilter = "" | "10" | "100" | "1000";
+const STARS_FILTERS: { id: StarsFilter; label: string }[] = [
+  { id: "", label: "Any" },
+  { id: "10", label: "10+" },
+  { id: "100", label: "100+" },
+  { id: "1000", label: "1000+" },
+];
+
+const hasStars = (entry: CatalogEntry): entry is CatalogEntry & { stars: number } =>
+  typeof entry.stars === "number" && Number.isFinite(entry.stars);
+
+function formatStars(stars: number): string {
+  const compact = (n: number) => String(Math.round(n * 10) / 10);
+  if (stars >= 999_950_000) return `${compact(stars / 1_000_000_000)}b`;
+  if (stars >= 999_950) return `${compact(stars / 1_000_000)}m`;
+  if (stars >= 1000) return `${compact(stars / 1000)}k`;
+  return String(stars);
+}
+
+function StarCount({ stars }: { stars?: number }) {
+  if (typeof stars !== "number" || !Number.isFinite(stars)) return null;
+  return (
+    <span className="catalog-stars">
+      <svg width="12" height="14" viewBox="0 0 16 18" fill="currentColor" aria-hidden="true" focusable="false">
+        <path d="M8 1C6.7 3.5 2.5 8.2 2.5 11.5a5.5 5.5 0 0 0 11 0C13.5 8.2 9.3 3.5 8 1Z" />
+      </svg>
+      <span aria-hidden="true">{formatStars(stars)}</span>
+      <span className="sr-only">{stars.toLocaleString("en-US")} GitHub {stars === 1 ? "star" : "stars"}</span>
+    </span>
+  );
+}
 
 interface CatalogView {
   cat: CatalogCategoryId | "";
@@ -22,13 +53,15 @@ interface CatalogView {
   fresh: boolean;
   q: string;
   sort: SortId;
+  stars: StarsFilter;
 }
 
-const DEFAULT_VIEW: CatalogView = { cat: "", src: "", kind: "", fresh: false, q: "", sort: "default" };
+const DEFAULT_VIEW: CatalogView = { cat: "", src: "", kind: "", fresh: false, q: "", sort: "default", stars: "" };
 
 const SORTS: { id: SortId; label: string }[] = [
   { id: "default", label: "Default order" },
   { id: "newest", label: "Newest first" },
+  { id: "stars", label: "Most stars" },
   { id: "name", label: "Name A–Z" },
   { id: "name-desc", label: "Name Z–A" },
   { id: "source", label: "Source (Official first)" },
@@ -57,6 +90,7 @@ function readView(): CatalogView {
     fresh: p.get("new") === "1",
     q: p.get("q") ?? "",
     sort,
+    stars: STARS_FILTERS.find((f) => f.id !== "" && f.id === p.get("stars"))?.id ?? "",
   };
 }
 
@@ -69,6 +103,7 @@ function writeView(view: CatalogView) {
     new: view.fresh ? "1" : "",
     q: view.q,
     sort: view.sort === "default" ? "" : view.sort,
+    stars: view.stars,
   };
   for (const [key, value] of Object.entries(values)) {
     if (value) url.searchParams.set(key, value);
@@ -83,6 +118,7 @@ function matcher(view: CatalogView) {
     if (skip !== "cat" && view.cat && categoryId(entry) !== view.cat) return false;
     if (skip !== "src" && view.src && entry.source !== view.src) return false;
     if (skip !== "kind" && view.kind && entry.kind !== view.kind) return false;
+    if (skip !== "stars" && view.stars && !(hasStars(entry) && entry.stars >= Number(view.stars))) return false;
     if (view.fresh && !entry.isNew) return false;
     const text = `${entry.name} ${entry.description}`.toLowerCase();
     return terms.every((term) => text.includes(term));
@@ -101,6 +137,7 @@ function LinkCell({ entry, field }: { entry: CatalogEntry; field: "repo" | "demo
         <>
           <span className="catalog-mobile-label">{field === "repo" ? "Repo: " : "Demo: "}</span>
           <a href={value.href} target="_blank" rel="noopener noreferrer">{value.label}</a>
+          {field === "repo" && <StarCount stars={entry.stars} />}
         </>
       ) : (
         <span className="catalog-empty">—</span>
@@ -131,6 +168,7 @@ export function DemosResourcesPage({
     source: entry.source,
     isNew: entry.isNew,
     submittedBy: entry.submittedBy,
+    stars: entry.stars,
   }));
   const [view, setView] = useState<CatalogView>(readView);
   const [paging, setPaging] = useState(() => ({ key: "", count: PAGE_SIZE }));
@@ -182,6 +220,16 @@ export function DemosResourcesPage({
     if (view.sort === "source")
       result.sort((a, b) => Number(b.source === "Official") - Number(a.source === "Official"));
     if (view.sort === "category") result.sort((a, b) => categoryOrder(a) - categoryOrder(b));
+    if (view.sort === "stars") {
+      result.sort((a, b) => {
+        const aHas = hasStars(a);
+        const bHas = hasStars(b);
+        if (aHas && bHas) return b.stars - a.stars || collator.compare(a.name, b.name);
+        if (aHas) return -1;
+        if (bHas) return 1;
+        return collator.compare(a.name, b.name);
+      });
+    }
     return result;
   }, [matches, view.sort, loaded]);
 
@@ -203,7 +251,7 @@ export function DemosResourcesPage({
   const official = CATALOG.filter((e) => e.source === "Official").length;
   const community = CATALOG.length - official;
   const fresh = CATALOG.filter((e) => e.isNew).length;
-  const filtered = Boolean(view.cat || view.src || view.kind || view.fresh || view.q.trim());
+  const filtered = Boolean(view.cat || view.src || view.kind || view.stars || view.fresh || view.q.trim());
   const changed = filtered || Boolean(view.q) || view.sort !== "default";
   const count = (skip: Facet, test: (e: CatalogEntry) => boolean = () => true) =>
     CATALOG.filter((e) => matches(e, skip) && test(e)).length;
@@ -396,6 +444,20 @@ export function DemosResourcesPage({
               </select>
             </div>
             <div className="catalog-field">
+              <label htmlFor="catalog-stars">GitHub stars</label>
+              <select
+                id="catalog-stars"
+                value={view.stars}
+                onChange={(e) => update({ stars: e.target.value as StarsFilter })}
+              >
+                {STARS_FILTERS.map((f) => (
+                  <option key={f.id} value={f.id}>
+                    {f.label} ({count("stars", (e) => !f.id || (hasStars(e) && e.stars >= Number(f.id)))})
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="catalog-field catalog-sort">
               <label htmlFor="catalog-sort">Sort by</label>
               <select
                 id="catalog-sort"
@@ -456,7 +518,11 @@ export function DemosResourcesPage({
 
         {rows.length === 0 ? (
           <div className="catalog-no-results">
-            <p>No demos or resources match these filters.</p>
+            <p>
+              {view.stars && loaded !== undefined && !CATALOG.some(hasStars)
+                ? "GitHub star counts are coming soon. Choose Any under GitHub stars to see all entries."
+                : "No demos or resources match these filters."}
+            </p>
             <button type="button" className="catalog-reset-empty" onClick={() => reset(true)}>
               Reset filters
             </button>

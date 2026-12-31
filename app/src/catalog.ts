@@ -25,6 +25,7 @@ export interface CatalogLink {
 }
 
 export interface CatalogEntry {
+  stars?: number;
   name: string;
   kind: CatalogKind;
   category: (typeof CATALOG_CATEGORIES)[number]["label"];

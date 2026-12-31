@@ -85,6 +85,8 @@ export const list = query({
       source: row.source,
       isNew: row.isNew,
       submittedBy: row.submittedBy ?? null,
+      ...(row.stars !== undefined ? { stars: row.stars } : {}),
+      ...(row.starsFetchedAt !== undefined ? { starsFetchedAt: row.starsFetchedAt } : {}),
     }));
   },
 });
@@ -108,6 +110,8 @@ export const allInternal = internalQuery({
       addedAt: row.addedAt,
       submittedBy: row.submittedBy,
       normalizedUrls: row.normalizedUrls,
+      ...(row.stars !== undefined ? { stars: row.stars } : {}),
+      ...(row.starsFetchedAt !== undefined ? { starsFetchedAt: row.starsFetchedAt } : {}),
     }));
   },
 });

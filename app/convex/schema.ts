@@ -42,6 +42,8 @@ export default defineSchema({
     normalizedUrls: v.array(v.string()),
     origin: v.union(v.literal("seed"), v.literal("submission"), v.literal("direct")),
     submissionId: v.optional(v.id("submissions")),
+    stars: v.optional(v.number()),
+    starsFetchedAt: v.optional(v.number()),
   })
     .index("by_slug", ["slug"])
     .index("by_order", ["order"]),
