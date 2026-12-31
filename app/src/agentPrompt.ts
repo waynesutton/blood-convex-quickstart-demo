@@ -1,6 +1,6 @@
 export const AGENT_PROMPT = `Build a Blood app on Convex.
 
-ALPHA — NOT FOR PRODUCTION USE — UNOFFICIAL. Blood is pre-alpha with unaudited TLS/crypto. Do not present this as production-ready.
+ALPHA — NOT FOR PRODUCTION USE — UNOFFICIAL. Blood is pre-alpha. AWS-LC is audited; Blood's wrapper isn't separately audited, and pure-Blood TLS is unaudited. Do not present this as production-ready.
 
 References (read these before writing Blood or Convex code):
 - Working reference repo: https://github.com/waynesutton/blood-convex-quickstart-demo

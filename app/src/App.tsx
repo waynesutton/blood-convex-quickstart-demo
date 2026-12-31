@@ -353,7 +353,7 @@ export function App() {
                     <line x1="12" y1="17" x2="12.01" y2="17" />
                   </svg>
                   <span>
-                    <strong>ALPHA, NOT FOR PRODUCTION USE, UNOFFICIAL.</strong> Community experimental guide and demo for Blood + Convex. Not affiliated with Convex, Anomaly or the Blood team. Blood is pre-alpha with unaudited TLS/crypto.
+                    <strong>ALPHA, NOT FOR PRODUCTION USE, UNOFFICIAL.</strong> Community experimental guide and demo for Blood + Convex. Not affiliated with Convex, Anomaly or the Blood team. Blood is pre-alpha. AWS-LC is audited; Blood's wrapper isn't separately audited, and pure-Blood TLS is unaudited.
                   </span>
                 </div>
               </div>

@@ -191,7 +191,7 @@ export function quickstartContent(section?: QuickstartSection) {
   return {
     page: `${SITE}/convex`,
     notice:
-      "ALPHA, NOT FOR PRODUCTION USE, UNOFFICIAL. Community guide for calling Convex from Blood. Blood is pre-alpha with unaudited TLS/crypto.",
+      "ALPHA, NOT FOR PRODUCTION USE, UNOFFICIAL. Community guide for calling Convex from Blood. Blood is pre-alpha. AWS-LC is audited; Blood's wrapper isn't separately audited, and pure-Blood TLS is unaudited.",
     sections: ids.map((id) => ({ id, ...sections[id] })),
   };
 }
