@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent, type MouseEvent } from "react";
-import { useMutation } from "convex/react";
+import { useMutation, useQuery } from "convex/react";
 import { api } from "../convex/_generated/api";
 import { GITHUB_REPO_ERROR, normalizeGithubRepo } from "../convex/urls";
 
@@ -14,6 +14,29 @@ export function SubmitPage({ onNavigate }: { onNavigate: (e: MouseEvent<HTMLAnch
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
   const [error, setError] = useState("");
+  const [refresh, setRefresh] = useState(0);
+  const statusResult = useQuery(api.submissions.status, refresh === 0 ? {} : { refresh });
+  const [lastStatus, setLastStatus] = useState(statusResult);
+  if (statusResult !== undefined && statusResult !== lastStatus) {
+    setLastStatus(statusResult);
+  }
+  const status = statusResult ?? lastStatus;
+
+  useEffect(() => {
+    if (!status || status.open) return;
+    const remaining = status.resetsAt - Date.now();
+    const delay = remaining > 0 ? Math.min(remaining + 500, 2_147_000_000) : 3000;
+    const refetch = () => setRefresh((n) => n + 1);
+    const timer = window.setTimeout(refetch, delay);
+    const onVisible = () => {
+      if (document.visibilityState === "visible" && Date.now() >= status.resetsAt) refetch();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [status, refresh]);
 
   useEffect(() => {
     let cancelled = false;
@@ -27,6 +50,7 @@ export function SubmitPage({ onNavigate }: { onNavigate: (e: MouseEvent<HTMLAnch
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!status || !status.open) return;
     setError("");
     const normalizedRepo = repo === "" ? "" : normalizeGithubRepo(repo);
     if (normalizedRepo === null) {
@@ -40,12 +64,13 @@ export function SubmitPage({ onNavigate }: { onNavigate: (e: MouseEvent<HTMLAnch
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ url, repo: normalizedRepo, note, xHandle, website, token }),
       });
-      const body = (await response.json()) as { ok?: boolean; message?: string };
+      const body = (await response.json()) as { ok?: boolean; message?: string; code?: string };
       if (body.ok) {
         setDone(true);
         return;
       }
       setError(body.message || "Could not submit this project.");
+      if (body.code === "daily_cap") setRefresh((n) => n + 1);
       if (body.message?.includes("expired")) {
         const next = await issueFormToken({});
         setToken(next.token);
@@ -67,10 +92,31 @@ export function SubmitPage({ onNavigate }: { onNavigate: (e: MouseEvent<HTMLAnch
       </div>
 
       <div className="panel-stack">
+        {status && !status.open && !done ? (
+          <section className="submit-closed" role="status">
+            <h2>Submissions are closed for today</h2>
+            <p>
+              They reopen on{" "}
+              <time dateTime={new Date(status.resetsAt).toISOString()}>
+                {new Intl.DateTimeFormat(undefined, {
+                  weekday: "long",
+                  month: "long",
+                  day: "numeric",
+                  hour: "numeric",
+                  minute: "2-digit",
+                  timeZoneName: "short",
+                }).format(status.resetsAt)}
+              </time>{" "}
+              (your local time).
+            </p>
+          </section>
+        ) : (
         <section className="section-card" aria-labelledby="submit-form-heading">
           <h2 id="submit-form-heading">Project details</h2>
           {done ? (
             <p className="submit-success" role="status">Thanks, it'll be reviewed</p>
+          ) : status === undefined ? (
+            <p className="sub" role="status">Checking whether submissions are open…</p>
           ) : (
             <form className="submit-form" onSubmit={(event) => void onSubmit(event)}>
               <label className="submit-field">
@@ -144,6 +190,7 @@ export function SubmitPage({ onNavigate }: { onNavigate: (e: MouseEvent<HTMLAnch
             </form>
           )}
         </section>
+        )}
       </div>
     </div>
   );

@@ -1,6 +1,6 @@
 import { v } from "convex/values";
 import { RateLimiter, HOUR, DAY } from "@convex-dev/rate-limiter";
-import { httpAction, internalMutation, mutation } from "./_generated/server";
+import { httpAction, internalMutation, mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
 import { components, internal } from "./_generated/api";
 import { clientKey } from "./clientKey";
 import {
@@ -14,7 +14,10 @@ import {
 import { findPriorSubmissions, matchesCatalog, submissionUrls } from "./duplicates";
 
 export const SUBMIT_PER_IP = 3;
-export const SUBMIT_DAILY_CAP = 50;
+export const SUBMIT_DAILY_CAP = 200;
+const PREVIOUS_DAILY_CAP = 50;
+const CAP_MIGRATION = "daily-cap-50-to-200";
+const DAILY_KEY = "global";
 export const MIN_FILL_MS = 3000;
 export const MAX_TOKEN_AGE_MS = 2 * HOUR;
 export const MAX_NOTE_LENGTH = 280;
@@ -37,6 +40,49 @@ type SubmitResult = {
   message: string;
   submissionId?: import("./_generated/dataModel").Id<"submissions">;
 };
+
+/** The rate limiter stores remaining tokens, so give the current window the additional capacity once. */
+async function applyCapIncrease(ctx: MutationCtx) {
+  const applied = await ctx.db
+    .query("submissionCapMigrations")
+    .withIndex("by_name", (q) => q.eq("name", CAP_MIGRATION))
+    .unique();
+  if (applied) return;
+
+  const state = await rateLimiter.getValue(ctx, "submitDaily", { key: DAILY_KEY });
+  let credited = 0;
+  if (state.ts > 0 && Date.now() < state.ts + DAY) {
+    credited = Math.max(0, Math.min(SUBMIT_DAILY_CAP - PREVIOUS_DAILY_CAP, SUBMIT_DAILY_CAP - state.value));
+    if (credited > 0) {
+      await rateLimiter.credit(ctx, "submitDaily", { key: DAILY_KEY, count: credited });
+    }
+  }
+  await ctx.db.insert("submissionCapMigrations", { name: CAP_MIGRATION, appliedAt: Date.now(), credited });
+}
+
+export const migrateDailyCap = internalMutation({
+  args: {},
+  returns: v.null(),
+  handler: async (ctx) => {
+    await applyCapIncrease(ctx);
+    return null;
+  },
+});
+
+async function dailyStatus(ctx: QueryCtx | MutationCtx) {
+  const now = Date.now();
+  const daily = await rateLimiter.check(ctx, "submitDaily", { key: DAILY_KEY });
+  const state = await rateLimiter.getValue(ctx, "submitDaily", { key: DAILY_KEY });
+  const elapsed = Math.floor((now - state.ts) / DAY);
+  const resetsAt = state.ts + (elapsed + 1) * DAY;
+  return { open: daily.ok, resetsAt };
+}
+
+export const status = query({
+  args: { refresh: v.optional(v.number()) },
+  returns: v.object({ open: v.boolean(), resetsAt: v.number() }),
+  handler: async (ctx) => dailyStatus(ctx),
+});
 
 export const issueFormToken = mutation({
   args: {},
@@ -118,7 +164,8 @@ export const accept = internalMutation({
         message: `Too many submissions from this network. Try again in ${seconds} seconds.`,
       };
     }
-    const daily = await rateLimiter.limit(ctx, "submitDaily", { key: "global" });
+    await applyCapIncrease(ctx);
+    const daily = await rateLimiter.limit(ctx, "submitDaily", { key: DAILY_KEY });
     if (!daily.ok) {
       return { ok: false, code: "daily_cap", message: "Submissions are closed for today. Try again tomorrow." };
     }

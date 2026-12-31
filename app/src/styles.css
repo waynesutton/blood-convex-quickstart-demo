@@ -2132,3 +2132,24 @@ html[data-theme="blood"] .site-footer-inner {
   max-width: 100%;
   border: 0;
 }
+
+.submit-closed {
+  max-width: 560px;
+  font-family: Arial, Helvetica, sans-serif;
+  color: var(--text-strong);
+  overflow-wrap: anywhere;
+}
+
+.submit-closed h2 {
+  margin: 0 0 8px;
+  font-size: 22px;
+  line-height: 1.3;
+  color: var(--text-strong);
+}
+
+.submit-closed p {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--text-strong);
+}

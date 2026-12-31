@@ -96,6 +96,12 @@ export default defineSchema({
     fetchedAt: v.number(),
   }).index("by_set_rank", ["set", "rank"]),
 
+  submissionCapMigrations: defineTable({
+    name: v.string(),
+    appliedAt: v.number(),
+    credited: v.number(),
+  }).index("by_name", ["name"]),
+
   formTokens: defineTable({
     token: v.string(),
     issuedAt: v.number(),
