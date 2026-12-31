@@ -15,6 +15,12 @@ export const categoryIdValidator = v.union(
   v.literal("directories"),
 );
 
+export const submissionSourceValidator = v.union(
+  v.literal("form"),
+  v.literal("x-mention"),
+  v.literal("manual"),
+);
+
 export default defineSchema({
   tasks: defineTable({
     text: v.string(),
@@ -56,6 +62,10 @@ export default defineSchema({
     xHandle: v.optional(v.string()),
     status: v.union(v.literal("pending"), v.literal("approved"), v.literal("rejected")),
     origin: v.union(v.literal("public"), v.literal("direct")),
+    source: v.optional(submissionSourceValidator),
+    postUrl: v.optional(v.string()),
+    postId: v.optional(v.string()),
+    text: v.optional(v.string()),
     publishOnDraft: v.boolean(),
     createdAt: v.number(),
     reviewedAt: v.optional(v.number()),
@@ -78,7 +88,8 @@ export default defineSchema({
     .index("by_status", ["status", "createdAt"])
     .index("by_normalizedUrl", ["normalizedUrl"])
     .index("by_repo", ["repo"])
-    .index("by_createdAt", ["createdAt"]),
+    .index("by_createdAt", ["createdAt"])
+    .index("by_postId", ["postId"]),
 
   // X posts shown on the homepage. Each set is replaced as a whole by xPosts:replaceSet.
   xPosts: defineTable({

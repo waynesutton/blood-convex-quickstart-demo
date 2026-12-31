@@ -20,9 +20,11 @@ import type * as http from "../http.js";
 import type * as llmsText from "../llmsText.js";
 import type * as quickstartContent from "../quickstartContent.js";
 import type * as review from "../review.js";
+import type * as submissionValidation from "../submissionValidation.js";
 import type * as submissions from "../submissions.js";
 import type * as tasks from "../tasks.js";
 import type * as urls from "../urls.js";
+import type * as xIntake from "../xIntake.js";
 import type * as xPosts from "../xPosts.js";
 
 import type {
@@ -44,9 +46,11 @@ declare const fullApi: ApiFromModules<{
   llmsText: typeof llmsText;
   quickstartContent: typeof quickstartContent;
   review: typeof review;
+  submissionValidation: typeof submissionValidation;
   submissions: typeof submissions;
   tasks: typeof tasks;
   urls: typeof urls;
+  xIntake: typeof xIntake;
   xPosts: typeof xPosts;
 }>;
 

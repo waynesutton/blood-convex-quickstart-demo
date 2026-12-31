@@ -2,7 +2,7 @@ import { v } from "convex/values";
 import { internalMutation, internalQuery } from "./_generated/server";
 import { internal } from "./_generated/api";
 import { categoryLabel, resolveCategory } from "./catalogData";
-import { categoryIdValidator } from "./schema";
+import { categoryIdValidator, submissionSourceValidator } from "./schema";
 import { findPriorSubmissions, matchesCatalog, submissionUrls } from "./duplicates";
 import { GITHUB_REPO_ERROR, MAX_URL_LENGTH, normalizeGithubRepo, normalizeHandle, normalizeUrl, plainText, githubRepo } from "./urls";
 import { slugify } from "./catalog";
@@ -16,6 +16,10 @@ const submissionView = v.object({
   xHandle: v.union(v.string(), v.null()),
   status: v.string(),
   origin: v.string(),
+  source: submissionSourceValidator,
+  postUrl: v.union(v.string(), v.null()),
+  postId: v.union(v.string(), v.null()),
+  text: v.union(v.string(), v.null()),
   createdAt: v.number(),
   draftStatus: v.string(),
   draftName: v.union(v.string(), v.null()),
@@ -39,6 +43,7 @@ export const getSubmission = internalQuery({
       normalizedUrl: row.normalizedUrl,
       repo: row.repo,
       note: row.note,
+      ...(row.text !== undefined ? { text: row.text } : {}),
       publishOnDraft: row.publishOnDraft,
       status: row.status,
     };
@@ -64,6 +69,10 @@ export const listPending = internalQuery({
         xHandle: row.xHandle ?? null,
         status: row.status,
         origin: row.origin,
+        source: row.source ?? (row.origin === "direct" ? ("manual" as const) : ("form" as const)),
+        postUrl: row.postUrl ?? null,
+        postId: row.postId ?? null,
+        text: row.text ?? null,
         createdAt: row.createdAt,
         draftStatus: row.draftStatus,
         draftName: row.draftName ?? null,
@@ -254,6 +263,7 @@ export const publishDirect = internalMutation({
   handler: async (ctx, args) => {
     const submission = await ctx.db.get(args.submissionId);
     if (!submission || !submission.publishOnDraft) return { ok: false, error: "Not a direct add." };
+    if (submission.source === "x-mention") return { ok: false, error: "X mentions require manual approval." };
     if (submission.status !== "pending") {
       return { ok: true, status: submission.status, slug: submission.catalogSlug ?? null };
     }
@@ -293,6 +303,10 @@ export const addFromUrl = internalMutation({
       return { ok: true, duplicate: true, slug: existing.slug, name: existing.name, published: true };
     }
     const prior = await findPriorSubmissions(ctx, urls);
+    const xMention = prior.find((row) => row.source === "x-mention");
+    if (xMention) {
+      return { ok: false, error: "This X mention already exists as a submission. Use review:approve to publish a pending one." };
+    }
     const pending = prior.find((row) => row.status === "pending");
     if (pending) {
       if (repo) {
@@ -382,3 +396,5 @@ export const removeEntry = internalMutation({
 });
 
 void categoryLabel;
+
+export { queueFromX } from "./xIntake";

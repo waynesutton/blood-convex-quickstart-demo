@@ -3,15 +3,9 @@ import { RateLimiter, HOUR, DAY } from "@convex-dev/rate-limiter";
 import { httpAction, internalMutation, mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
 import { components, internal } from "./_generated/api";
 import { clientKey } from "./clientKey";
-import {
-  GITHUB_REPO_ERROR,
-  MAX_URL_LENGTH,
-  normalizeGithubRepo,
-  normalizeHandle,
-  normalizeUrl,
-  plainText,
-} from "./urls";
+import { GITHUB_REPO_ERROR } from "./urls";
 import { findPriorSubmissions, matchesCatalog, submissionUrls } from "./duplicates";
+import { validateSubmissionContent } from "./submissionValidation";
 
 export const SUBMIT_PER_IP = 3;
 export const SUBMIT_DAILY_CAP = 200;
@@ -20,7 +14,7 @@ const CAP_MIGRATION = "daily-cap-50-to-200";
 const DAILY_KEY = "global";
 export const MIN_FILL_MS = 3000;
 export const MAX_TOKEN_AGE_MS = 2 * HOUR;
-export const MAX_NOTE_LENGTH = 280;
+export { MAX_NOTE_LENGTH } from "./submissionValidation";
 
 const rateLimiter = new RateLimiter(components.rateLimiter, {
   submitIp: { kind: "fixed window", rate: SUBMIT_PER_IP, period: HOUR },
@@ -126,34 +120,9 @@ export const accept = internalMutation({
       return { ok: false, code: "bad_token", message: "This form expired. Reload the page and try again." };
     }
 
-    const rawUrl = args.url.trim();
-    if (!rawUrl) return { ok: false, code: "invalid", message: "Enter a link." };
-    if (rawUrl.length > MAX_URL_LENGTH) {
-      return { ok: false, code: "invalid", message: `Links can be at most ${MAX_URL_LENGTH} characters.` };
-    }
-    const normalizedUrl = normalizeUrl(rawUrl);
-    if (!normalizedUrl) {
-      return { ok: false, code: "invalid", message: "Enter an https link." };
-    }
-    let repo: string | undefined;
-    if (args.repo !== undefined && args.repo !== "") {
-      const parsed = normalizeGithubRepo(args.repo);
-      if (!parsed) return { ok: false, code: "invalid", message: GITHUB_REPO_ERROR };
-      repo = parsed;
-    }
-
-    const note = args.note ? plainText(args.note, MAX_NOTE_LENGTH) : "";
-    if ((args.note ?? "").trim().length > MAX_NOTE_LENGTH) {
-      return { ok: false, code: "invalid", message: `Notes can be at most ${MAX_NOTE_LENGTH} characters.` };
-    }
-    let xHandle: string | undefined;
-    if (args.xHandle && args.xHandle.trim()) {
-      const handle = normalizeHandle(args.xHandle);
-      if (handle === null) {
-        return { ok: false, code: "invalid", message: "Enter a valid X handle, up to 15 letters, numbers, or underscores." };
-      }
-      xHandle = handle || undefined;
-    }
+    const validated = validateSubmissionContent(args);
+    if (!validated.ok) return validated;
+    const { rawUrl, normalizedUrl, repo, note, xHandle } = validated;
 
     const ipStatus = await rateLimiter.limit(ctx, "submitIp", { key: args.clientKey });
     if (!ipStatus.ok) {
