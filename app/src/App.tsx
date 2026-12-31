@@ -142,6 +142,7 @@ export function App() {
   });
   const [theme, setTheme] = useState<ThemeId>(readTheme);
   const [copied, setCopied] = useState(false);
+  const [heroSearchHost, setHeroSearchHost] = useState<HTMLDivElement | null>(null);
 
   function navigate(e: MouseEvent<HTMLAnchorElement>, to: string) {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
@@ -286,7 +287,7 @@ export function App() {
                   <path d="M21 14.5A8.5 8.5 0 0 1 9.5 3 7 7 0 1 0 21 14.5z" />
                 </svg>
               )}
-              {theme === "blood" ? "Light mode" : "Blood theme"}
+              <span className="theme-toggle-label">{theme === "blood" ? "Light mode" : "Blood theme"}</span>
             </button>
           </div>
         </div>
@@ -298,14 +299,7 @@ export function App() {
           {page === "home" && (
             <>
               <section className="bath-hero" aria-labelledby="bath-title">
-                <h1 id="bath-title" className="bath-wordmark">
-                  <span className="bath-wordmark-drop" aria-hidden="true">🩸</span>
-                  <span>bloodbath</span>
-                </h1>
-                <p className="bath-pitch">
-                  A community index of apps, tools and resources built with{" "}
-                  <a href="https://github.com/anomalyco/blood" target="_blank" rel="noopener noreferrer">Anomaly's Blood language</a>.
-                </p>
+                <h1 id="bath-title" className="sr-only">bloodbath</h1>
                 <dl className="bath-counts" aria-label="Catalog totals">
                   <div className="bath-count bath-count-total">
                     <dd>{total ?? ""}</dd>
@@ -324,13 +318,20 @@ export function App() {
                     <dt>New since Dec 27</dt>
                   </div>
                 </dl>
-                <p className="bath-links">
-                  <a href="#demos" onClick={(e) => navigate(e, "/#demos")}>Browse the list</a>
-                  <a href="/convex" onClick={(e) => navigate(e, "/convex")}>Convex Quickstart</a>
-                </p>
+                <div className="bath-hero-center">
+                  <p className="bath-pitch">
+                    A community index of apps, tools and resources built with{" "}
+                    <a href="https://github.com/anomalyco/blood" target="_blank" rel="noopener noreferrer">Anomaly's Blood language</a>.
+                  </p>
+                  <div className="bath-search-host" ref={setHeroSearchHost} />
+                  <p className="bath-links">
+                    <a href="#demos" onClick={(e) => navigate(e, "/#demos")}>Browse the list</a>
+                    <a href="/convex" onClick={(e) => navigate(e, "/convex")}>Convex Quickstart</a>
+                  </p>
+                </div>
               </section>
               <XPostsGallery />
-              <DemosResourcesPage home onNavigate={navigate} />
+              <DemosResourcesPage home onNavigate={navigate} heroSearchHost={heroSearchHost} />
             </>
           )}
 

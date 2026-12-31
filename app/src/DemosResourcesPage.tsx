@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
+import { createPortal } from "react-dom";
 import { useQuery } from "convex/react";
 import { api } from "../convex/_generated/api";
 import {
@@ -113,8 +114,10 @@ type ListedEntry = CatalogEntry & { submittedBy?: string | null };
 export function DemosResourcesPage({
   home = false,
   onNavigate,
+  heroSearchHost,
 }: {
   home?: boolean;
+  heroSearchHost?: HTMLDivElement | null;
   onNavigate?: (e: MouseEvent<HTMLAnchorElement>, to: string) => void;
 }) {
   const loaded = useQuery(api.catalog.list);
@@ -130,8 +133,17 @@ export function DemosResourcesPage({
     submittedBy: entry.submittedBy,
   }));
   const [view, setView] = useState<CatalogView>(readView);
-  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  const [paging, setPaging] = useState(() => ({ key: "", count: PAGE_SIZE }));
   const searchRef = useRef<HTMLInputElement>(null);
+  const [narrowSearch, setNarrowSearch] = useState(() => window.matchMedia("(max-width: 360px)").matches);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 360px)");
+    const sync = () => setNarrowSearch(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
 
   useEffect(() => {
     const sync = () => setView(readView());
@@ -156,9 +168,10 @@ export function DemosResourcesPage({
   }
 
   const viewKey = JSON.stringify(view);
-  useEffect(() => {
-    setVisibleCount(PAGE_SIZE);
-  }, [viewKey]);
+  if (paging.count !== PAGE_SIZE && paging.key !== viewKey) {
+    setPaging({ key: viewKey, count: PAGE_SIZE });
+  }
+  const visibleCount = paging.key === viewKey ? paging.count : PAGE_SIZE;
 
   const matches = useMemo(() => matcher(view), [view]);
   const rows = useMemo(() => {
@@ -172,6 +185,17 @@ export function DemosResourcesPage({
     return result;
   }, [matches, view.sort, loaded]);
 
+  const rowKeys = useMemo(() => {
+    const keys = new Map<ListedEntry, string>();
+    const seen = new Map<string, number>();
+    for (const entry of rows) {
+      const n = seen.get(entry.name) ?? 0;
+      seen.set(entry.name, n + 1);
+      keys.set(entry, JSON.stringify([entry.name, n]));
+    }
+    return keys;
+  }, [rows]);
+
   const paged = home;
   const visibleRows = paged ? rows.slice(0, visibleCount) : rows;
   const hasMore = paged && visibleRows.length < rows.length;
@@ -184,8 +208,98 @@ export function DemosResourcesPage({
   const count = (skip: Facet, test: (e: CatalogEntry) => boolean = () => true) =>
     CATALOG.filter((e) => matches(e, skip) && test(e)).length;
 
+  function showResults() {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document.getElementById("demos")?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+  }
+
+  const heroSearch = home && heroSearchHost ? createPortal(
+    <form
+      className="bath-search"
+      role="search"
+      aria-label="Search Blood apps, tools and resources"
+      onSubmit={(e) => {
+        e.preventDefault();
+        searchRef.current?.blur();
+        showResults();
+      }}
+    >
+      <label htmlFor="catalog-search" className="sr-only">Search apps, tools and resources</label>
+      <div className="bath-search-box">
+        <svg className="bath-search-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-4-4" />
+        </svg>
+        <input
+          ref={searchRef}
+          id="catalog-search"
+          type="search"
+          enterKeyHint="search"
+          autoComplete="off"
+          placeholder={loaded === undefined ? "Search apps, tools and resources" : narrowSearch ? `Search ${CATALOG.length} projects` : `Search ${CATALOG.length} apps, tools and resources`}
+          value={view.q}
+          onChange={(e) => update({ q: e.target.value })}
+          onKeyDown={(e) => {
+            if (e.key === "Escape" && view.q) {
+              e.preventDefault();
+              update({ q: "" });
+            }
+          }}
+        />
+        {view.q && (
+          <button
+            type="button"
+            className="bath-search-clear"
+            aria-label="Clear search"
+            onClick={() => {
+              update({ q: "" });
+              searchRef.current?.focus();
+            }}
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+              <path d="M18 6 6 18M6 6l12 12" />
+            </svg>
+          </button>
+        )}
+      </div>
+      {view.q.trim() && loaded !== undefined && (
+        <div className="bath-search-preview">
+          <div className="bath-search-summary">
+            <span>
+              {rows.length === 0
+                ? "No demos or resources match these filters."
+                : `${rows.length} ${rows.length === 1 ? "match" : "matches"}`}
+            </span>
+            <button type="button" className="catalog-reset" onClick={showResults}>
+              View results
+            </button>
+          </div>
+          {rows.length > 0 && (
+            <ul>
+              {rows.slice(0, 3).map((entry) => {
+                const link = entry.repo ?? entry.demo;
+                return (
+                  <li key={rowKeys.get(entry)}>
+                    {link ? (
+                      <a href={link.href} target="_blank" rel="noopener noreferrer">{entry.name}</a>
+                    ) : (
+                      <span>{entry.name}</span>
+                    )}
+                    <span className="bath-search-category">{entry.category}</span>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
+      )}
+    </form>,
+    heroSearchHost,
+  ) : null;
+
   return (
     <div className="catalog-page" id="demos">
+      {heroSearch}
       {!home && (
         <div className="hero">
           <h1>Blood Demos &amp; Resources</h1>
@@ -240,18 +354,20 @@ export function DemosResourcesPage({
         </div>
 
         <div className="catalog-controls" role="search" aria-label="Search and filter Blood demos and resources">
-          <div className="catalog-control-grid">
-            <div className="catalog-field catalog-search">
-              <label htmlFor="catalog-search">Search</label>
-              <input
-                ref={searchRef}
-                id="catalog-search"
-                type="search"
-                placeholder="Search by name or description"
-                value={view.q}
-                onChange={(e) => update({ q: e.target.value })}
-              />
-            </div>
+          <div className={home ? "catalog-control-grid catalog-control-grid-home" : "catalog-control-grid"}>
+            {!home && (
+              <div className="catalog-field catalog-search">
+                <label htmlFor="catalog-search">Search</label>
+                <input
+                  ref={searchRef}
+                  id="catalog-search"
+                  type="search"
+                  placeholder="Search by name or description"
+                  value={view.q}
+                  onChange={(e) => update({ q: e.target.value })}
+                />
+              </div>
+            )}
             <div className="catalog-field catalog-mobile-category">
               <label htmlFor="catalog-category">Category</label>
               <select
@@ -359,7 +475,7 @@ export function DemosResourcesPage({
               </thead>
               <tbody role="rowgroup">
                 {visibleRows.map((entry) => (
-                  <tr key={entry.name} role="row">
+                  <tr key={rowKeys.get(entry)} role="row">
                     <td className="catalog-name" role="cell">
                       <span className="catalog-entry-name">{entry.name}</span>
                       {entry.isNew && <span className="catalog-new" title="New since Dec 27, 2026">New</span>}
@@ -390,7 +506,7 @@ export function DemosResourcesPage({
             <button
               type="button"
               className="catalog-reset-empty"
-              onClick={() => setVisibleCount((n) => n + PAGE_SIZE)}
+              onClick={() => setPaging({ key: viewKey, count: visibleCount + PAGE_SIZE })}
             >
               Load more
             </button>
