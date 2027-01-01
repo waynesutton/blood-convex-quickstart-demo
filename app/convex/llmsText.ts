@@ -1,4 +1,4 @@
-import { CATALOG_CATEGORIES, SITE, sortByOrder, type StoredEntry } from "./catalogData";
+import { CATALOG_CATEGORIES, SITE, featuredEntries, sortByOrder, type StoredEntry } from "./catalogData";
 import {
   AGENT_PROMPT_TEXT,
   DOCS_MD,
@@ -16,13 +16,13 @@ function credit(e: StoredEntry) {
   return e.submittedBy ? `, Submitted by @${e.submittedBy}` : "";
 }
 
-function shortLine(e: StoredEntry) {
+function shortLine(e: StoredEntry, markFeatured = true) {
   const url = primaryUrl(e);
   const extra: string[] = [];
   if (e.repo && e.repo.href !== url) extra.push(`repo: ${e.repo.href}`);
   if (e.demo && e.demo.href !== url) extra.push(`demo: ${e.demo.href}`);
   const tags = [e.kind, e.source, e.isNew ? "New" : null].filter(Boolean).join(", ");
-  return `- [${e.name}](${url}): ${e.description} (${tags}${extra.length ? "; " + extra.join("; ") : ""}${credit(e)})`;
+  return `- [${e.name}](${url}): ${e.description} (${tags}${extra.length ? "; " + extra.join("; ") : ""}${credit(e)})` + (markFeatured && e.featured ? " (featured)" : "");
 }
 
 function header(catalog: StoredEntry[]) {
@@ -66,6 +66,12 @@ function siteSection() {
   ];
 }
 
+function featuredSection(catalog: StoredEntry[]): string[] {
+  const featured = featuredEntries(catalog);
+  if (featured.length === 0) return [];
+  return ["## Featured", "", ...featured.map((e) => shortLine(e, false)), ""];
+}
+
 export function renderLlmsTxt(entries: StoredEntry[]): string {
   const catalog = sortByOrder(entries);
   const categorySections: string[] = [];
@@ -84,12 +90,12 @@ export function renderLlmsTxt(entries: StoredEntry[]): string {
     ),
     "",
   );
-  return [...header(catalog), ...siteSection(), ...categorySections].join("\n");
+  return [...header(catalog), ...featuredSection(catalog), ...siteSection(), ...categorySections].join("\n");
 }
 
 export function renderLlmsFullTxt(entries: StoredEntry[]): string {
   const catalog = sortByOrder(entries);
-  const full = [...header(catalog), ...siteSection()];
+  const full = [...header(catalog), ...featuredSection(catalog), ...siteSection()];
   full.push("## All entries", "");
   for (const c of CATALOG_CATEGORIES) {
     const group = catalog.filter((e) => e.categoryId === c.id);
@@ -101,6 +107,7 @@ export function renderLlmsFullTxt(entries: StoredEntry[]): string {
       full.push(`- Type: ${e.kind}`);
       full.push(`- Source: ${e.source}`);
       full.push(`- New: ${e.isNew ? "yes" : "no"}`);
+      if (e.featured) full.push("- Featured: yes");
       full.push(`- Repo: ${e.repo ? `[${e.repo.label}](${e.repo.href})` : "none"}`);
       full.push(`- Demo: ${e.demo ? `[${e.demo.label}](${e.demo.href})` : "none"}`);
       if (e.submittedBy) full.push(`- Submitted by: @${e.submittedBy}`);

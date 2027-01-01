@@ -44,6 +44,8 @@ export type PublicEntry = {
 };
 
 export type StoredEntry = {
+  featured?: boolean;
+  featuredAt?: number;
   slug: string;
   order: number;
   name: string;
@@ -77,6 +79,10 @@ export function toPublicEntry(entry: StoredEntry): PublicEntry {
     ...(entry.stars !== undefined ? { stars: entry.stars } : {}),
     ...(entry.starsFetchedAt !== undefined ? { starsFetchedAt: entry.starsFetchedAt } : {}),
   };
+}
+
+export function featuredEntries<T extends { featured?: boolean; featuredAt?: number }>(entries: T[]): T[] {
+  return entries.filter((e) => e.featured).sort((a, b) => (b.featuredAt ?? 0) - (a.featuredAt ?? 0));
 }
 
 export function sortByOrder<T extends { order: number }>(entries: T[]): T[] {

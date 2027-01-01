@@ -1,4 +1,4 @@
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 import { internalMutation, internalQuery } from "./_generated/server";
 import { internal } from "./_generated/api";
 import { categoryLabel, resolveCategory } from "./catalogData";
@@ -381,6 +381,19 @@ export const editEntry = internalMutation({
     if (Object.keys(patch).length) await ctx.db.patch(entry._id, patch);
     const updated = await ctx.db.get(entry._id);
     return { ok: true, slug: entry.slug, name: updated?.name, categoryId: updated?.categoryId, description: updated?.description };
+  },
+});
+
+export const setFeatured = internalMutation({
+  args: { slug: v.string(), featured: v.boolean() },
+  returns: v.object({ slug: v.string(), featured: v.boolean() }),
+  handler: async (ctx, args) => {
+    const entry = await ctx.db.query("catalogEntries").withIndex("by_slug", (q) => q.eq("slug", args.slug)).unique();
+    if (!entry) throw new ConvexError("Catalog entry not found for slug: " + args.slug);
+    await ctx.db.patch(entry._id, args.featured
+      ? { featured: true, featuredAt: Date.now() }
+      : { featured: undefined, featuredAt: undefined });
+    return { slug: entry.slug, featured: args.featured };
   },
 });
 

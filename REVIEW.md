@@ -89,6 +89,19 @@ Identify the entry by `slug`. Optional fields: `name`, `description`, `category`
 npx convex run review:editEntry --prod '{"slug":"bloodify","description":"Updated one line description."}'
 ```
 
+## Feature or unfeature an entry
+
+Identify the published entry by `slug`, the same identifier used by `review:editEntry` and `review:removeEntry`.
+
+```bash
+npx convex run --prod review:setFeatured '{"slug":"bloodify","featured":true}'
+npx convex run --prod review:setFeatured '{"slug":"bloodify","featured":false}'
+```
+
+Setting `featured` to `true` sets `featuredAt` to the current time, including when the entry is already featured. Setting it to `false` clears both fields. If the slug doesn't exist, the mutation throws an error.
+
+The homepage shows up to three featured entries, newest `featuredAt` first. All featured entries remain in the normal list with a Featured tag and are marked in `/llms.txt` and `/llms-full.txt`. `catalog:list` returns `featured` and `featuredAt` for featured entries.
+
 ## Remove an entry
 
 ```bash

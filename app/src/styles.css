@@ -2252,3 +2252,97 @@ html[data-theme="blood"] .site-footer-inner {
 .main-wrap .index-scan-note a:hover {
   color: var(--text-strong);
 }
+
+/* Featured homepage projects */
+.catalog-featured {
+  margin: 0 0 28px;
+  font-family: Arial, Helvetica, sans-serif;
+  color: var(--text);
+}
+
+.catalog-featured h2 {
+  margin: 0 0 12px;
+  font-size: 22px;
+  line-height: 1.25;
+  color: var(--text-strong);
+}
+
+.catalog-featured-list {
+  display: flex;
+  gap: 12px;
+}
+
+.catalog-featured-card {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-width: 0;
+  padding: 20px;
+  background: var(--surface);
+  border: 0;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+
+.catalog-featured-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.catalog-featured-head h3 {
+  margin: 0;
+  min-width: 0;
+  font-size: 18px;
+  line-height: 1.35;
+  color: var(--text-strong);
+}
+
+.catalog-featured-card .catalog-source {
+  flex: none;
+  font-size: 14px;
+}
+
+.catalog-featured-desc {
+  margin: 10px 0 0;
+}
+
+.catalog-featured-links {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 14px;
+  font-size: 15px;
+}
+
+.catalog-featured-tag {
+  display: inline-block;
+  margin-left: 8px;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text);
+}
+
+html[data-theme="blood"] .catalog-featured-card {
+  background: rgba(13, 13, 16, 0.93);
+  backdrop-filter: blur(4px);
+}
+
+html[data-theme="light"] .catalog-featured,
+html[data-theme="light"] .catalog-featured *,
+html[data-theme="light"] .catalog-page .catalog-featured-tag {
+  color: #1a1a1a;
+}
+
+@media (max-width: 760px) {
+  .catalog-featured-list {
+    flex-direction: column;
+  }
+
+  .catalog-featured-card {
+    flex: auto;
+    padding: 16px;
+  }
+}

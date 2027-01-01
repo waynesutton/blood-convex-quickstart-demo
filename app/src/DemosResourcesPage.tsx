@@ -148,7 +148,7 @@ function LinkCell({ entry, field }: { entry: CatalogEntry; field: "repo" | "demo
   );
 }
 
-type ListedEntry = CatalogEntry & { submittedBy?: string | null };
+type ListedEntry = CatalogEntry & { slug: string; submittedBy?: string | null; featured?: boolean; featuredAt?: number };
 
 export function DemosResourcesPage({
   home = false,
@@ -161,6 +161,7 @@ export function DemosResourcesPage({
 }) {
   const loaded = useQuery(api.catalog.list);
   const CATALOG: ListedEntry[] = (loaded ?? []).map((entry) => ({
+    slug: entry.slug,
     name: entry.name,
     kind: entry.kind,
     category: entry.category as CatalogEntry["category"],
@@ -171,7 +172,12 @@ export function DemosResourcesPage({
     isNew: entry.isNew,
     submittedBy: entry.submittedBy,
     stars: entry.stars,
+    featured: entry.featured,
+    featuredAt: entry.featuredAt,
   }));
+  const featured = home
+    ? CATALOG.filter((e) => e.featured).sort((a, b) => (b.featuredAt ?? 0) - (a.featuredAt ?? 0)).slice(0, 3)
+    : [];
   const [view, setView] = useState<CatalogView>(readView);
   const [paging, setPaging] = useState(() => ({ key: "", count: PAGE_SIZE }));
   const searchRef = useRef<HTMLInputElement>(null);
@@ -373,6 +379,43 @@ export function DemosResourcesPage({
         </div>
       )}
 
+      {featured.length > 0 && (
+        <section className="catalog-featured" aria-labelledby="featured-heading">
+          <h2 id="featured-heading">Featured</h2>
+          <div className="catalog-featured-list">
+            {featured.map((entry) => {
+              const starField = entry.demo && starLink(entry) !== undefined && !(entry.repo && parseGithubRepo(entry.repo.href)) ? "demo" : "repo";
+              return (
+                <article className="catalog-featured-card" key={entry.slug}>
+                  <div className="catalog-featured-head">
+                    <h3>{entry.name}</h3>
+                    <span className={entry.source === "Official" ? "catalog-source official" : "catalog-source"}>
+                      {entry.source}
+                    </span>
+                  </div>
+                  <p className="catalog-entry-category">{entry.category}</p>
+                  <p className="catalog-featured-desc">{entry.description}</p>
+                  {(entry.repo || entry.demo) && (
+                    <div className="catalog-featured-links">
+                      {(["repo", "demo"] as const).map((field) => {
+                        const link = entry[field];
+                        return link ? (
+                          <div key={field}>
+                            {field === "repo" ? "Repo: " : "Demo: "}
+                            <a href={link.href} target="_blank" rel="noopener noreferrer">{link.label}</a>
+                            {field === starField && <StarCount stars={entry.stars} />}
+                          </div>
+                        ) : null;
+                      })}
+                    </div>
+                  )}
+                </article>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
       <section className="section-card" aria-labelledby="catalog-heading">
         <div className="catalog-toolbar">
           <h2 id="catalog-heading" aria-live="polite">
@@ -546,6 +589,7 @@ export function DemosResourcesPage({
                   <tr key={rowKeys.get(entry)} role="row">
                     <td className="catalog-name" role="cell">
                       <span className="catalog-entry-name">{entry.name}</span>
+                      {entry.featured && <span className="catalog-featured-tag">Featured</span>}
                       {entry.isNew && <span className="catalog-new" title="New since Dec 27, 2026">New</span>}
                       {entry.submittedBy && (
                         <span className="catalog-submitted">Submitted by @{entry.submittedBy}</span>

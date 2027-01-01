@@ -50,6 +50,8 @@ export default defineSchema({
     submissionId: v.optional(v.id("submissions")),
     stars: v.optional(v.number()),
     starsFetchedAt: v.optional(v.number()),
+    featured: v.optional(v.boolean()),
+    featuredAt: v.optional(v.number()),
   })
     .index("by_slug", ["slug"])
     .index("by_order", ["order"]),
