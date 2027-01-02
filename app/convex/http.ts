@@ -45,6 +45,36 @@ http.route({
   }),
 });
 
+const jsonHeaders = {
+  "Content-Type": "application/json; charset=utf-8",
+  "Access-Control-Allow-Origin": "*",
+  "Cache-Control": "public, max-age=60",
+};
+
+http.route({
+  path: "/catalog.json",
+  method: "GET",
+  handler: httpAction(async (ctx) => {
+    const catalog = await ctx.runQuery(internal.catalog.publicJson, {});
+    const body = { ...catalog, updated_at: new Date(Date.now()).toISOString() };
+    return new Response(JSON.stringify(body, null, 2), { status: 200, headers: jsonHeaders });
+  }),
+});
+
+http.route({
+  path: "/catalog.json",
+  method: "OPTIONS",
+  handler: httpAction(async () => {
+    return new Response(null, {
+      status: 204,
+      headers: {
+        ...jsonHeaders,
+        "Access-Control-Allow-Methods": "GET, OPTIONS",
+      },
+    });
+  }),
+});
+
 http.route({ path: "/api/submit", method: "POST", handler: submitHttp });
 
 // Static site catch-all. Exact routes above take precedence.

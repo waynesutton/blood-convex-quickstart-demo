@@ -39,6 +39,8 @@ function header(catalog: StoredEntry[]) {
     "",
     "bloodbath is unofficial and not affiliated with Anomaly or the Blood team. The Convex Quickstart is alpha and not for production use.",
     "",
+    `Full catalog as JSON: ${SITE}/catalog.json`,
+    "",
   ];
 }
 
@@ -48,7 +50,7 @@ function siteSection() {
     "",
     `- [bloodbath homepage](${SITE}/): the full Blood demos and resources table, with category, source, type, and New filters, search, and sorting`,
     `- [Convex Quickstart](${SITE}/convex): guide, live tasks demo, benchmarks, quickstart steps, docs, and Blood + Convex resources`,
-    `- [For agents](${SITE}/agents): how agents can read bloodbath through llms.txt and llms-full.txt`,
+    `- [For agents](${SITE}/agents): how agents can read bloodbath through llms.txt, catalog.json and llms-full.txt`,
     `- [Submit a project](${SITE}/submit): suggest a Blood project for review`,
     `- [llms.txt](${SITE}/llms.txt): this file`,
     `- [llms-full.txt](${SITE}/llms-full.txt): every entry with all of its fields`,

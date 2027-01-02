@@ -41,7 +41,7 @@ const PAGE_META: Record<PageId, { title: string; description: string; path: stri
   agents: {
     title: "For agents | bloodbath",
     description:
-      "How AI agents can read bloodbath: llms.txt and llms-full.txt generated from the catalog.",
+      "How AI agents can read bloodbath: llms.txt, catalog.json and llms-full.txt generated from the catalog.",
     path: "/agents",
   },
 };

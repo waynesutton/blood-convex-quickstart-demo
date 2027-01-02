@@ -100,7 +100,7 @@ npx convex run --prod review:setFeatured '{"slug":"bloodify","featured":false}'
 
 Setting `featured` to `true` sets `featuredAt` to the current time, including when the entry is already featured. Setting it to `false` clears both fields. If the slug doesn't exist, the mutation throws an error.
 
-The homepage shows up to three featured entries, newest `featuredAt` first. All featured entries remain in the normal list with a Featured tag and are marked in `/llms.txt` and `/llms-full.txt`. `catalog:list` returns `featured` and `featuredAt` for featured entries.
+The homepage shows up to three featured entries, newest `featuredAt` first. All featured entries remain in the normal list with a Featured tag and are marked in `/llms.txt` and `/llms-full.txt`. `catalog:list` returns `featured` and `featuredAt` for featured entries. The featured flag also appears in `/catalog.json`, the live public catalog as JSON.
 
 ## Remove an entry
 

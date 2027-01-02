@@ -117,3 +117,36 @@ export const allInternal = internalQuery({
     }));
   },
 });
+
+// catalogEntries contains only published entries. Pending and rejected submissions stay in submissions.
+export const publicJson = internalQuery({
+  args: {},
+  handler: async (ctx) => {
+    const rows = await ctx.db.query("catalogEntries").collect();
+    rows.sort((a, b) => b.addedAt - a.addedAt || b._creationTime - a._creationTime);
+    const entries = rows.map((row) => ({
+      slug: row.slug,
+      name: row.name,
+      url: row.demo?.href ?? row.repo?.href ?? "https://bloodbath.sh",
+      repo: row.repo?.href ?? null,
+      description: row.description,
+      category: row.categoryId,
+      kind: row.kind,
+      source: row.source,
+      featured: Boolean(row.featured),
+      submitted_by: row.submittedBy || null,
+      github_stars: row.stars ?? null,
+      added_at: new Date(row.addedAt).toISOString(),
+    }));
+    return {
+      schema_version: 1,
+      name: "bloodbath",
+      url: "https://bloodbath.sh",
+      note: "bloodbath is an unofficial community index and is not affiliated with Anomaly.",
+      updated_at: new Date(Date.now()).toISOString(),
+      count: entries.length,
+      categories: CATALOG_CATEGORIES.map(({ id, label }) => ({ id, label })),
+      entries,
+    };
+  },
+});

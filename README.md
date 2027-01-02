@@ -44,6 +44,7 @@ For building and running the native Blood HTTP client (`app/blood-client`) and r
 
 - bloodbath: [https://bloodbath.sh](https://bloodbath.sh)
 - Convex Quickstart: [https://bloodbath.sh/convex](https://bloodbath.sh/convex)
+- Agent access: [llms.txt](https://bloodbath.sh/llms.txt), [llms-full.txt](https://bloodbath.sh/llms-full.txt), and [catalog.json](https://bloodbath.sh/catalog.json) (full published catalog as JSON, newest entries first)
 - Blood language: [blood-lang.org](https://blood-lang.org) · [`anomalyco/blood`](https://github.com/anomalyco/blood)
 - Convex docs: [docs.convex.dev](https://docs.convex.dev)
 
