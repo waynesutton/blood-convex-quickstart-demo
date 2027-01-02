@@ -103,13 +103,13 @@ Note from Convex's [HTTP API docs](https://docs.convex.dev/http-api.md): Convex 
 
 ## Offline Unit Testing
 
-Because Blood functions declare `needs { http.Client }`, you can test Convex request/response parsing with zero sockets using `http.Client.Stub`:
+Because Blood functions declare `needs { http.Client }`, you can test Convex request/response parsing with zero sockets using `http.Client.Stub`. This test uses the two-argument `add_task` from the [Quickstart](#quickstart). The full client in `app/blood-client/main.blood` takes a third argument, the auth token, so its test passes `.None` as that argument.
 
 ```blood
 test "add_task parses Convex mutation envelope" {
     provide { http.Client.Stub(.empty()) } {
         http.ClientStubCtrl.on_post("/api/mutation", 200, r#"{"status":"success","value":{"id":"task_1"}}"#)
-        let res = add_task("http://local", "hello convex", .None)?
+        let res = add_task("http://local", "hello convex")?
         assert res.id == "task_1"
     }
 }
@@ -170,7 +170,7 @@ When benchmarking or stress-testing a Convex cloud deployment from Blood, pair c
 
 - **Alpha & Unofficial:** Neither Convex nor Blood endorses or maintains this integration. Do not use in production.
 - **TLS & Cryptography:** AWS-LC, used by `tls.awslc`, is audited. Blood's wrapper around it has not been audited separately, and the pure-Blood TLS implementation is unaudited.
-- **Pre-1.0 Breaking Changes:** Blood syntax, `std`, and `pkg/http` APIs change frequently before 1.0 (this guide was verified on `v0.0.29`).
+- **Pre-1.0 Breaking Changes:** Blood syntax, `std`, and `pkg/http` APIs change frequently before 1.0 (this guide was verified on `v0.0.30`).
 - **No Pure-Blood Realtime Subscriptions Yet:** Pure-Blood `pkg/http` calls to `/api/query` are request/response only. Realtime WebSocket `.subscribe()` is currently prototyped via the unofficial `convex-rs` C FFI bridge (`app/blood-realtime/`).
 - **JSON Format Limits:** Convex's HTTP API `format: "json"` does not represent all Convex value types losslessly.
 

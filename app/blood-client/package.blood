@@ -2,7 +2,7 @@ Package {
     name: "blood_client"
     version: "0.1.0"
     entry: "blood_client.main"
-    toolchain: "0.0.29"
+    toolchain: "0.0.30"
     deps: [
         Dep { name: "http", source: .Blood, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
         Dep { name: "tls.awslc", source: .Blood, caps: [.Fs, .Random], allow_ffi: true }

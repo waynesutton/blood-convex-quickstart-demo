@@ -7,14 +7,15 @@
 
 Learn how to connect a [Blood](https://github.com/anomalyco/blood) application to a [Convex](https://www.convex.dev/) backend using the [Convex HTTP API](https://docs.convex.dev/http-api.md) and Blood's first-party `http` package (`pkg/http`) with `@derive(std.Json)`.
 
-This quickstart was verified with **Blood 0.0.29**, **Clang 19.1.7**, and the **Convex HTTP API** (`/api/query`, `/api/mutation`).
+This quickstart was verified with **Blood 0.0.30**, **Clang 19.1.7**, and the **Convex HTTP API** (`/api/query`, `/api/mutation`).
 
 ## Prerequisites
 
 - **Node.js 22+** (for the Convex CLI and backend functions)
-- **Blood toolchain** (`0.0.29`) and platform compiler requirements:
-  - macOS 15+ on Apple Silicon: Xcode Command Line Tools
-  - Linux x86-64 / arm64: glibc 2.27+, Clang 16+ (`lld` / `wasm-ld` if targeting WebAssembly)
+- **Blood toolchain** (`0.0.30`) and platform compiler requirements (see the [Blood README](https://github.com/anomalyco/blood/blob/v0.0.30/README.md#L55-L57)):
+  - macOS 15+ on Apple Silicon (arm64): Xcode Command Line Tools with Apple Clang 17+ or Clang 18+
+  - Linux x86-64: glibc 2.27+, Clang 16+ (`lld` / `wasm-ld` if targeting WebAssembly)
+  - Linux arm64: glibc 2.27+, Clang 18+ (`lld` / `wasm-ld` if targeting WebAssembly)
 - A Convex account (or use the included local HTTP API harness in `app/scripts/local-convex-http.mjs` to test offline first)
 - To build for older CPUs, set `BLOOD_CPU=generic`. Windows 10/11 x86-64 support is experimental.
 
@@ -28,7 +29,7 @@ export PATH="$HOME/.blood/bin:$PATH"
 blood --version
 ```
 
-On Windows, use the experimental installer `install.ps1` described in the [Blood Windows guide](https://github.com/anomalyco/blood/blob/v0.0.29/docs/windows-bootstrap.md).
+On Windows, use the experimental installer `install.ps1` described in the [Blood Windows guide](https://github.com/anomalyco/blood/blob/v0.0.30/docs/windows-bootstrap.md).
 
 ## 2. Create the Convex backend
 
@@ -117,7 +118,7 @@ Package {
         Dep { name: "http", source: .Blood, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
         Dep { name: "tls.awslc", source: .Blood, caps: [.Fs, .Random], allow_ffi: true }
     ]
-    toolchain: "0.0.29"
+    toolchain: "0.0.30"
     grants: [
         Grant { via: ["http", "schedule"], source: .Blood, caps: [.Clock] }
         Grant { via: ["http", "tls"], source: .Blood, caps: [.Fs] }
@@ -132,9 +133,25 @@ Lock and verify dependencies:
 blood pkg lock
 ```
 
-## Upgrading from 0.0.23
+## Upgrading to 0.0.30
 
-Blood 0.0.27 requires every root `Grant` to include `source`, and it no longer provides a default TLS backend. Edit `package.blood` by hand: `blood rewrite` rejects a manifest whose grants are missing `source`. Add `source: .Blood` to each root grant, add the `tls.awslc` dependency, and provide `tls.awslc.Sys, tls.awslc.Live` before the HTTP layers in `main`. Then run `blood pkg update` so `package.lock` moves from the v0.0.23 pins to v0.0.29.
+Blood 0.0.30 no longer automatically uses older `toolchain:` pins. When migrating a trusted checkout pinned to 0.0.23 or 0.0.29, prefix commands with `BLOOD_TOOLCHAIN=local` to use the new compiler before changing the pin.
+
+### From 0.0.23
+
+Blood 0.0.27 requires every root `Grant` to include `source`, and it no longer provides a default TLS backend. Edit `package.blood` by hand: `blood rewrite` rejects a manifest whose grants are missing `source`. Add `source: .Blood` to each root grant, add the `tls.awslc` dependency, and provide `tls.awslc.Sys, tls.awslc.Live` before the HTTP layers in `main`. Set `toolchain: "0.0.30"` in `package.blood`, then run `blood pkg update` so `package.lock` moves from the v0.0.23 pins to v0.0.30.
+
+### From 0.0.29
+
+No changes to Grants, TLS, or the HTTP API are needed. In the Blood package directory, run:
+
+```sh
+BLOOD_TOOLCHAIN=local blood pkg update
+BLOOD_TOOLCHAIN=local blood rewrite --to 0.0.30 --from 0.0.29 --allow-dirty --apply
+blood check && blood lint && blood test
+```
+
+First install 0.0.30 with the installer above or `blood update`. The rewrite changes the manifest pin to `0.0.30`; `--allow-dirty` lets it run after `blood pkg update` changes the lockfile. Alternatively, set `toolchain: "0.0.30"` by hand and run `blood pkg update`.
 
 ## 4. Call Convex from Blood
 

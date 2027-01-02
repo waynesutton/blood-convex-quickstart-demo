@@ -20,7 +20,7 @@ Path A — pure Blood HTTP API:
 - JSON body: { "path": "module:fn", "args": { ... }, "format": "json" }.
 - Success body: { "status": "success", "value": ... }.
 - Convex v.number() is JSON floats. Decode returned numbers as f64, never i64.
-- Blood 0.0.29 has no default TLS backend. Add Dep { name: "tls.awslc", source: .Blood, caps: [.Fs, .Random], allow_ffi: true } and provide tls.awslc.Sys, tls.awslc.Live before the HTTP layers in main.
+- Blood 0.0.30 has no default TLS backend. Add Dep { name: "tls.awslc", source: .Blood, caps: [.Fs, .Random], allow_ffi: true } and provide tls.awslc.Sys, tls.awslc.Live before the HTTP layers in main.
 - Every root Grant needs a source field, for example source: .Blood.
 - The default Blood HTTP client rejects cleartext HTTP and private IPs. Local or private targets need http.ClientFetchConfig { allow_http, allow_private_ips } and CONVEX_ALLOW_PRIVATE_IPS=1.
 
